@@ -1,1 +1,1 @@
-CI build gate: run `testDebugUnitTest` before `assembleDebug`. The resulting debug APK is a development artifact only and is not an R700 acceptance result.
+CI build gate: run `testDebugUnitTest` before `assembleDebug`. The resulting debug APK is a development artifact only and is not an R700 acceptance result. Latest source updates include lifecycle-aware Activity and weighted layout fixes.
