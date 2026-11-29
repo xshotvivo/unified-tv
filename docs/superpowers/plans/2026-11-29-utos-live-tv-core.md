@@ -84,3 +84,22 @@
 - [ ] Record the exact CI run, APK artifact and SHA-256.
 - [ ] State clearly that R700 install/playback is pending until device ADB access is available.
 - [ ] Keep PR in Draft until device acceptance.
+
+### Task 5: Merge channel variants and fail over
+
+**Files:**
+- Modify: `live-tv-mvp/app/src/main/java/com/originostv/livetv/Channel.kt`
+- Modify: `live-tv-mvp/app/src/main/java/com/originostv/livetv/MainActivity.kt`
+- Create: `live-tv-mvp/app/src/test/java/com/originostv/livetv/ChannelCatalogTest.kt`
+
+**Interfaces:**
+- Add `Channel.backupUrls: List<String>` and `Channel.streamUrls: List<String>`.
+- Add `ChannelCatalog.merge(channels: List<Channel>): List<Channel>`.
+- Merge by exact normalized `tvg-id`; when absent, use normalized group + channel name.
+- Preserve first stream as primary and retain unique subsequent streams in source order.
+
+- [ ] Verify grouping tests fail before implementation.
+- [ ] Implement deterministic merge and update imports/restores to use it.
+- [ ] On Media3 playback error, attempt the next stream URL once in order; stop after all candidates fail.
+- [ ] Log channel name, stream index and Media3 error code without logging potentially signed stream URLs.
+- [ ] Run all unit tests and assemble the APK.
