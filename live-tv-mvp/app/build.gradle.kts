@@ -9,8 +9,8 @@ android {
         applicationId = "com.originostv.livetv"
         minSdk = 23
         targetSdk = 32
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
