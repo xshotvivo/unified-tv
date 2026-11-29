@@ -35,6 +35,34 @@ https://example.test/a.m3u8
     }
 
     @Test
+    fun parsesTxtGenreHeadingsAndDeduplicatesAcrossRows() {
+        val playlist = """央视频道,#genre#
+CCTV-1,http://example.test/cctv1.m3u8
+CCTV-2,http://example.test/cctv2.m3u8
+卫视频道,#genre#
+湖南卫视,http://example.test/hunan.m3u8
+重复频道,http://example.test/cctv1.m3u8
+"""
+        val channels = PlaylistParser.parse(playlist)
+        assertEquals(3, channels.size)
+        assertEquals("央视频道", channels[0].group)
+        assertEquals("卫视频道", channels[2].group)
+        assertEquals("CCTV-1", channels[0].name)
+    }
+
+    @Test
+    fun keepsCommaInsideQuotedM3uMetadataAndChannelTitle() {
+        val playlist = """#EXTM3U
+#EXTINF:-1 tvg-name="CCTV,综合" group-title="央视频道",CCTV-1,综合
+https://example.test/cctv1.m3u8
+"""
+        val channels = PlaylistParser.parse(playlist)
+        assertEquals(1, channels.size)
+        assertEquals("CCTV-1,综合", channels[0].name)
+        assertEquals("央视频道", channels[0].group)
+    }
+
+    @Test
     fun rejectsNonHttpStreamLines() {
         val playlist = """#EXTM3U
 #EXTINF:-1,本地路径
