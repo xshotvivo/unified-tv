@@ -20,6 +20,11 @@ class LiveTvPreferences(context: Context) {
         preferences.edit().putString(KEY_SOURCE_URLS, SourceListCodec.encode(updated)).apply()
     }
 
+    fun removeSourceUrl(url: String) {
+        val updated = sourceUrls().filterNot { it == url.trim() }
+        preferences.edit().putString(KEY_SOURCE_URLS, SourceListCodec.encode(updated)).apply()
+    }
+
     fun lastPlaylistUrl(): String = preferences.getString(KEY_LAST_PLAYLIST, "").orEmpty()
 
     fun setLastPlaylistUrl(url: String) {
