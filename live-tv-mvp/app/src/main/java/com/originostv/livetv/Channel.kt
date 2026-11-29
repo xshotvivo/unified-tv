@@ -5,8 +5,40 @@ data class Channel(
     val url: String,
     val group: String = "",
     val tvgId: String = "",
-    val logo: String = ""
-)
+    val logo: String = "",
+    val backupUrls: List<String> = emptyList()
+) {
+    val streamUrls: List<String>
+        get() = (listOf(url) + backupUrls).distinct()
+}
+
+object ChannelCatalog {
+    fun merge(channels: List<Channel>): List<Channel> {
+        val merged = LinkedHashMap<String, Channel>()
+        channels.forEach { channel ->
+            val id = channel.tvgId.trim()
+            val key = if (id.isNotBlank()) {
+                "id:${id.lowercase()}"
+            } else {
+                val normalizedGroup = channel.group.trim().replace(Regex("\\s+"), " ").lowercase()
+                val normalizedName = channel.name.trim().replace(Regex("\\s+"), " ").lowercase()
+                "name:$normalizedGroup|$normalizedName"
+            }
+            val existing = merged[key]
+            if (existing == null) {
+                merged[key] = channel.copy(backupUrls = channel.streamUrls.drop(1))
+            } else {
+                val urls = (existing.streamUrls + channel.streamUrls).distinct()
+                merged[key] = existing.copy(
+                    group = existing.group.ifBlank { channel.group },
+                    logo = existing.logo.ifBlank { channel.logo },
+                    backupUrls = urls.drop(1)
+                )
+            }
+        }
+        return merged.values.toList()
+    }
+}
 
 /** Parses common M3U and TXT IPTV subscription formats. */
 object PlaylistParser {
