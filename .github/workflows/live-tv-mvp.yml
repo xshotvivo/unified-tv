@@ -1,10 +1,11 @@
 name: UTOS Live TV MVP
 on:
-  push:
-    paths: ["live-tv-mvp/**", ".github/workflows/live-tv-mvp.yml"]
   pull_request:
     paths: ["live-tv-mvp/**", ".github/workflows/live-tv-mvp.yml"]
   workflow_dispatch:
+concurrency:
+  group: utos-live-tv-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
