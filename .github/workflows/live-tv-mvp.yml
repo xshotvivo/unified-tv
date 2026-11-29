@@ -1,0 +1,31 @@
+name: UTOS Live TV MVP
+on:
+  push:
+    paths: ["live-tv-mvp/**", ".github/workflows/live-tv-mvp.yml"]
+  workflow_dispatch:
+concurrency:
+  group: utos-live-tv-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Run unit tests and assemble debug APK
+        working-directory: live-tv-mvp
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: utos-live-tv-debug
+          path: live-tv-mvp/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
