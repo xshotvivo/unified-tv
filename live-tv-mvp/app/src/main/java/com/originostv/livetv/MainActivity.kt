@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
         buildUi()
         initializePlayer()
         updateChannelCount()
+        restoreSavedSources()
     }
 
     private fun buildUi() {
@@ -200,6 +201,31 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 status.text = "导入失败：" + (e.message ?: e.javaClass.simpleName)
             }
+        }
+    }
+
+    private fun restoreSavedSources() {
+        val savedSources = preferences.sourceUrls()
+        if (savedSources.isEmpty()) return
+        status.text = "正在恢复 ${savedSources.size} 个已保存订阅…"
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val restored = mutableListOf<Channel>()
+                var failed = 0
+                savedSources.forEach { source ->
+                    try {
+                        restored += PlaylistParser.parse(downloadText(source, 15 * 1024 * 1024))
+                    } catch (_: Exception) {
+                        failed++
+                    }
+                }
+                restored.distinctBy { it.url } to failed
+            }
+            channels.clear()
+            channels.addAll(result.first)
+            renderChannels()
+            updateChannelCount()
+            status.text = "已恢复 ${channels.size} 个频道；失败订阅：${result.second}"
         }
     }
 
