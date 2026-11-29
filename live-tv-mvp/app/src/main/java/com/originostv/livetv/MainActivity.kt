@@ -1,5 +1,6 @@
 package com.originostv.livetv
 
+import android.app.AlertDialog
 import androidx.activity.ComponentActivity
 import android.graphics.Color
 import android.os.Bundle
@@ -89,6 +90,11 @@ class MainActivity : ComponentActivity() {
             textSize = 16f
             setOnClickListener { importPlaylist() }
         }
+        val manageButton = Button(this).apply {
+            text = "管理已添加订阅"
+            textSize = 14f
+            setOnClickListener { manageSources() }
+        }
         epgUrl = EditText(this).apply {
             hint = "XMLTV EPG 地址"
             textSize = 13f
@@ -118,6 +124,7 @@ class MainActivity : ComponentActivity() {
         sidebar.addView(title)
         sidebar.addView(playlistUrl, LinearLayout.LayoutParams.MATCH_PARENT, 52)
         sidebar.addView(importButton, LinearLayout.LayoutParams.MATCH_PARENT, 48)
+        sidebar.addView(manageButton, LinearLayout.LayoutParams.MATCH_PARENT, 42)
         sidebar.addView(epgUrl, LinearLayout.LayoutParams.MATCH_PARENT, 48)
         sidebar.addView(epgButton, LinearLayout.LayoutParams.MATCH_PARENT, 44)
         sidebar.addView(channelCount)
@@ -256,6 +263,38 @@ class MainActivity : ComponentActivity() {
             updateChannelCount()
             status.text = "已恢复 ${channels.size} 个频道；失败订阅：${result.second}"
         }
+    }
+
+    private fun manageSources() {
+        val sources = preferences.sourceUrls()
+        if (sources.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle("订阅管理")
+                .setMessage("还没有保存的订阅。先粘贴 M3U/TXT 直链，再点击“添加并导入”。")
+                .setPositiveButton("知道了", null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("已保存的订阅（" + sources.size + "）")
+            .setItems(sources.toTypedArray()) { _, index ->
+                val selected = sources[index]
+                AlertDialog.Builder(this)
+                    .setTitle("删除这条订阅？")
+                    .setMessage(selected)
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("删除") { _, _ ->
+                        preferences.removeSourceUrl(selected)
+                        channels.clear()
+                        selectedChannel = null
+                        renderChannels()
+                        updateChannelCount()
+                        restoreSavedSources()
+                    }
+                    .show()
+            }
+            .setNegativeButton("关闭", null)
+            .show()
     }
 
     private fun loadEpg() {
