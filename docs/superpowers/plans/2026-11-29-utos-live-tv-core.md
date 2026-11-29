@@ -1,6 +1,6 @@
 # UTOS Live TV Core Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Add TXT playlist import, multi-source persistence, and exact-ID XMLTV now/next display to the current UTOS Live TV Android MVP.
 
@@ -36,10 +36,10 @@
 - Produce `PlaylistParser.parse(text: String): List<Channel>`.
 - Keep `Channel(name, url, group, tvgId, logo)` stable for the Activity.
 
-- [ ] Add failing tests for TXT genre headers, comma-in-title M3U, and mixed-source de-duplication.
-- [ ] Run CI and confirm the new tests fail for the missing behavior.
-- [ ] Implement parser behavior using a quote-aware EXTINF delimiter and first-comma TXT rows.
-- [ ] Run all unit tests and assemble the APK.
+- [x] Add failing tests for TXT genre headers, comma-in-title M3U, and mixed-source de-duplication.
+- [x] Run CI and confirm the new tests fail for the missing behavior.
+- [x] Implement parser behavior using a quote-aware EXTINF delimiter and first-comma TXT rows.
+- [x] Run all unit tests and assemble the APK.
 
 ### Task 2: XMLTV exact-ID parser
 
@@ -52,10 +52,10 @@
 - `XmlTvParser.parse(input: InputStream): List<Programme>`
 - `XmlTvParser.nowNext(channelId: String, programmes: List<Programme>, nowMillis: Long): Pair<Programme?, Programme?>`
 
-- [ ] Add failing tests for programme parsing, timezone offsets, exact ID matching, and now/next boundaries.
-- [ ] Run CI and confirm tests fail before implementation.
-- [ ] Implement streaming SAX parsing and date parsing with explicit offsets.
-- [ ] Run all unit tests and assemble the APK.
+- [x] Add failing tests for programme parsing, timezone offsets, exact ID matching, and now/next boundaries.
+- [x] Run CI and confirm tests fail before implementation.
+- [x] Implement streaming SAX parsing and date parsing with explicit offsets.
+- [x] Run all unit tests and assemble the APK.
 
 ### Task 3: Persist and connect sources/EPG
 
@@ -70,10 +70,10 @@
 - Load XMLTV from a user-entered URL; support gzip by URL suffix or response content type.
 - Display now/next only when `Channel.tvgId` exactly matches XMLTV `channelId`.
 
-- [ ] Add preference serialization tests where practical; otherwise isolate pure encode/decode behavior and test it.
-- [ ] Add EPG URL field/button and selected-channel now/next text.
-- [ ] Bound compressed and decompressed EPG sizes; keep network and parsing off main thread.
-- [ ] Run the complete CI workflow.
+- [x] Add preference serialization tests where practical; otherwise isolate pure encode/decode behavior and test it.
+- [x] Add EPG URL field/button and selected-channel now/next text.
+- [x] Bound compressed and decompressed EPG sizes; keep network and parsing off main thread.
+- [x] Run the complete CI workflow.
 
 ### Task 4: Evidence and delivery
 
@@ -81,9 +81,9 @@
 - Modify: `live-tv-mvp/README.md`
 - Modify: `live-tv-mvp/CI.md`
 
-- [ ] Record the exact CI run, APK artifact and SHA-256.
-- [ ] State clearly that R700 install/playback is pending until device ADB access is available.
-- [ ] Keep PR in Draft until device acceptance.
+- [x] Record the exact CI run, APK artifact and SHA-256.
+- [x] State clearly that R700 install/playback is pending until device ADB access is available.
+- [x] Keep PR in Draft until device acceptance.
 
 ### Task 5: Merge channel variants and fail over
 
@@ -98,8 +98,8 @@
 - Merge by exact normalized `tvg-id`; when absent, use normalized group + channel name.
 - Preserve first stream as primary and retain unique subsequent streams in source order.
 
-- [ ] Verify grouping tests fail before implementation.
-- [ ] Implement deterministic merge and update imports/restores to use it.
-- [ ] On Media3 playback error, attempt the next stream URL once in order; stop after all candidates fail.
-- [ ] Log channel name, stream index and Media3 error code without logging potentially signed stream URLs.
-- [ ] Run all unit tests and assemble the APK.
+- [x] Verify grouping tests fail before implementation.
+- [x] Implement deterministic merge and update imports/restores to use it.
+- [x] On Media3 playback error, attempt the next stream URL once in order; stop after all candidates fail.
+- [x] Log channel name, stream index and Media3 error code without logging potentially signed stream URLs.
+- [x] Run all unit tests and assemble the APK.
