@@ -20,26 +20,39 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.zip.GZIPInputStream
 
 @OptIn(UnstableApi::class)
 class MainActivity : ComponentActivity() {
     private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
     private lateinit var status: TextView
+    private lateinit var programInfo: TextView
     private lateinit var channelList: LinearLayout
     private lateinit var playlistUrl: EditText
+    private lateinit var epgUrl: EditText
     private lateinit var channelCount: TextView
+    private lateinit var preferences: LiveTvPreferences
     private val channels = mutableListOf<Channel>()
+    private var programmes: List<Programme> = emptyList()
+    private var selectedChannel: Channel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        preferences = LiveTvPreferences(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Color.rgb(10, 14, 22)
         window.navigationBarColor = Color.rgb(10, 14, 22)
         buildUi()
         initializePlayer()
+        updateChannelCount()
     }
 
     private fun buildUi() {
@@ -59,24 +72,40 @@ class MainActivity : ComponentActivity() {
             setPadding(0, 0, 0, 14)
         }
         playlistUrl = EditText(this).apply {
-            hint = "粘贴 M3U / M3U8 订阅地址"
+            hint = "M3U / TXT 订阅地址"
             textSize = 15f
             setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
             setBackgroundColor(Color.rgb(35, 43, 56))
             setPadding(12, 8, 12, 8)
+            setText(preferences.lastPlaylistUrl())
         }
         val importButton = Button(this).apply {
-            text = "导入直播源"
+            text = "导入 / 聚合直播源"
             textSize = 16f
             setOnClickListener { importPlaylist() }
         }
+        epgUrl = EditText(this).apply {
+            hint = "XMLTV EPG 地址"
+            textSize = 13f
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.LTGRAY)
+            setBackgroundColor(Color.rgb(35, 43, 56))
+            setPadding(12, 8, 12, 8)
+            setText(preferences.epgUrl())
+        }
+        val epgButton = Button(this).apply {
+            text = "加载节目单"
+            textSize = 15f
+            setOnClickListener { loadEpg() }
+        }
         channelCount = TextView(this).apply {
             text = "频道：0"
-            textSize = 15f
+            textSize = 14f
             setTextColor(Color.LTGRAY)
-            setPadding(0, 10, 0, 8)
+            setPadding(0, 8, 0, 8)
         }
         channelList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val channelScroll = ScrollView(this).apply {
@@ -84,8 +113,10 @@ class MainActivity : ComponentActivity() {
             addView(channelList)
         }
         sidebar.addView(title)
-        sidebar.addView(playlistUrl, LinearLayout.LayoutParams.MATCH_PARENT, 54)
-        sidebar.addView(importButton, LinearLayout.LayoutParams.MATCH_PARENT, 52)
+        sidebar.addView(playlistUrl, LinearLayout.LayoutParams.MATCH_PARENT, 52)
+        sidebar.addView(importButton, LinearLayout.LayoutParams.MATCH_PARENT, 48)
+        sidebar.addView(epgUrl, LinearLayout.LayoutParams.MATCH_PARENT, 48)
+        sidebar.addView(epgButton, LinearLayout.LayoutParams.MATCH_PARENT, 44)
         sidebar.addView(channelCount)
         sidebar.addView(channelScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
@@ -96,12 +127,20 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.LTGRAY)
             setPadding(4, 0, 0, 8)
         }
+        programInfo = TextView(this).apply {
+            text = "加载 EPG 后显示当前节目与下一节目"
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            setPadding(8, 8, 8, 12)
+            setBackgroundColor(Color.rgb(24, 31, 43))
+        }
         playerView = PlayerView(this).apply {
             useController = true
             setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
             setBackgroundColor(Color.BLACK)
         }
         content.addView(status)
+        content.addView(programInfo, LinearLayout.LayoutParams.MATCH_PARENT, 72)
         content.addView(playerView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(sidebar, LinearLayout.LayoutParams(390, LinearLayout.LayoutParams.MATCH_PARENT))
         root.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
@@ -125,7 +164,7 @@ class MainActivity : ComponentActivity() {
                     status.text = "播放失败：" + error.errorCodeName
                 }
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (isPlaying) status.text = "播放器运行中"
+                    if (isPlaying) status.text = "正在播放"
                 }
             })
         }
@@ -133,8 +172,8 @@ class MainActivity : ComponentActivity() {
 
     private fun importPlaylist() {
         val address = playlistUrl.text.toString().trim()
-        if (!address.startsWith("http://", true) && !address.startsWith("https://", true)) {
-            status.text = "请输入有效的 HTTP / HTTPS M3U 地址"
+        if (!isHttpUrl(address)) {
+            status.text = "请输入有效的 HTTP / HTTPS M3U 或 TXT 地址"
             playlistUrl.requestFocus()
             return
         }
@@ -144,16 +183,19 @@ class MainActivity : ComponentActivity() {
                 val text = withContext(Dispatchers.IO) {
                     downloadText(address, 15 * 1024 * 1024)
                 }
-                val parsed = M3uParser.parse(text)
+                val parsed = PlaylistParser.parse(text)
                 if (parsed.isEmpty()) {
                     status.text = "没有解析到频道，请检查订阅格式"
                     return@launch
                 }
+                val merged = (channels + parsed).distinctBy { it.url }
                 channels.clear()
-                channels.addAll(parsed)
+                channels.addAll(merged)
+                preferences.addSourceUrl(address)
+                preferences.setLastPlaylistUrl(address)
                 renderChannels()
-                channelCount.text = "频道：" + channels.size
-                status.text = "已导入 " + channels.size + " 个频道，选择频道开始播放"
+                updateChannelCount()
+                status.text = "本次导入 ${parsed.size} 个频道，合并后共 ${channels.size} 个"
                 channelList.getChildAt(0)?.requestFocus()
             } catch (e: Exception) {
                 status.text = "导入失败：" + (e.message ?: e.javaClass.simpleName)
@@ -161,7 +203,58 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun downloadText(address: String, maxBytes: Int): String {
+    private fun loadEpg() {
+        val address = epgUrl.text.toString().trim()
+        if (!isHttpUrl(address)) {
+            status.text = "请输入有效的 HTTP / HTTPS XMLTV 地址"
+            epgUrl.requestFocus()
+            return
+        }
+        preferences.setEpgUrl(address)
+        status.text = "正在下载并解析 EPG…"
+        lifecycleScope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) { downloadEpg(address) }
+                programmes = loaded
+                updateChannelCount()
+                updateProgramInfo()
+                status.text = "EPG 已加载：${programmes.size} 条节目记录"
+            } catch (e: Exception) {
+                status.text = "EPG 加载失败：" + (e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    private fun downloadText(address: String, maxBytes: Int): String =
+        String(downloadBytes(address, maxBytes), Charsets.UTF_8)
+
+    private fun downloadEpg(address: String): List<Programme> {
+        val connection = (URL(address).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "UTOS-LiveTV/0.1")
+        }
+        try {
+            connection.connect()
+            val code = connection.responseCode
+            if (code !in 200..299) error("HTTP $code")
+            val contentType = connection.contentType.orEmpty()
+            val contentEncoding = connection.contentEncoding.orEmpty()
+            val isGzip = address.substringBefore('?').endsWith(".gz", true) ||
+                contentType.contains("gzip", true) || contentEncoding.contains("gzip", true)
+            val maxDownloaded = if (isGzip) 10 * 1024 * 1024 else 35 * 1024 * 1024
+            val payload = connection.inputStream.use { readBounded(it, maxDownloaded) }
+            val xml = if (isGzip) {
+                GZIPInputStream(ByteArrayInputStream(payload)).use { readBounded(it, 60 * 1024 * 1024) }
+            } else payload
+            return XmlTvParser.parse(ByteArrayInputStream(xml))
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun downloadBytes(address: String, maxBytes: Int): ByteArray {
         val connection = (URL(address).openConnection() as HttpURLConnection).apply {
             connectTimeout = 12_000
             readTimeout = 18_000
@@ -171,30 +264,33 @@ class MainActivity : ComponentActivity() {
         try {
             connection.connect()
             val code = connection.responseCode
-            if (code !in 200..299) error("HTTP " + code)
-            val output = java.io.ByteArrayOutputStream()
-            connection.inputStream.use { stream ->
-                val buffer = ByteArray(16 * 1024)
-                var total = 0
-                while (true) {
-                    val count = stream.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    if (total > maxBytes) error("订阅文件超过大小限制")
-                    output.write(buffer, 0, count)
-                }
-            }
-            return output.toString(Charsets.UTF_8.name())
+            if (code !in 200..299) error("HTTP $code")
+            return connection.inputStream.use { readBounded(it, maxBytes) }
         } finally {
             connection.disconnect()
         }
     }
 
+    private fun readBounded(input: java.io.InputStream, maxBytes: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(16 * 1024)
+        var total = 0
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > maxBytes) error("下载内容超过大小限制（${maxBytes / 1024 / 1024} MiB）")
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
     private fun renderChannels() {
         channelList.removeAllViews()
         channels.forEachIndexed { index, channel ->
+            val label = if (channel.group.isBlank()) channel.name else "[${channel.group}] ${channel.name}"
             val button = Button(this).apply {
-                text = (index + 1).toString() + ". " + channel.name
+                text = "${index + 1}. $label"
                 textSize = 14f
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 isFocusable = true
@@ -206,6 +302,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun playChannel(channel: Channel) {
+        selectedChannel = channel
+        updateProgramInfo()
         status.text = "正在打开：" + channel.name
         player?.apply {
             setMediaItem(MediaItem.fromUri(channel.url))
@@ -213,6 +311,38 @@ class MainActivity : ComponentActivity() {
             playWhenReady = true
         }
     }
+
+    private fun updateProgramInfo() {
+        val channel = selectedChannel
+        if (channel == null) {
+            programInfo.text = "选择频道查看当前节目与下一节目"
+            return
+        }
+        if (channel.tvgId.isBlank()) {
+            programInfo.text = "${channel.name}\n该频道没有 tvg-id，无法进行精确 EPG 匹配"
+            return
+        }
+        if (programmes.isEmpty()) {
+            programInfo.text = "${channel.name}\n尚未加载 EPG"
+            return
+        }
+        val (current, next) = XmlTvParser.nowNext(channel.tvgId, programmes, System.currentTimeMillis())
+        val formatter = SimpleDateFormat("HH:mm", Locale.getDefault())
+        fun line(label: String, programme: Programme?): String {
+            if (programme == null) return "$label：暂无节目数据"
+            val start = formatter.format(Date(programme.startMillis))
+            val stop = formatter.format(Date(programme.stopMillis))
+            return "$label：$start-$stop  ${programme.title}"
+        }
+        programInfo.text = "${channel.name}\n${line("正在播出", current)}\n${line("下一档", next)}"
+    }
+
+    private fun updateChannelCount() {
+        channelCount.text = "频道：${channels.size} · 源：${preferences.sourceUrls().size} · EPG：${programmes.size}"
+    }
+
+    private fun isHttpUrl(value: String): Boolean =
+        value.startsWith("http://", true) || value.startsWith("https://", true)
 
     override fun onDestroy() {
         playerView.player = null
