@@ -202,8 +202,9 @@ class MainActivity : ComponentActivity() {
                     status.text = "没有解析到频道，请检查订阅格式"
                     return@launch
                 }
+                val merged = ChannelCatalog.merge(channels + parsed)
                 channels.clear()
-                channels.addAll(ChannelCatalog.merge(channels + parsed))
+                channels.addAll(merged)
                 preferences.addSourceUrl(address)
                 preferences.setLastPlaylistUrl(address)
                 renderChannels()
