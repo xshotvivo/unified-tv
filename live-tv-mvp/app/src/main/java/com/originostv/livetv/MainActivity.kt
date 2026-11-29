@@ -58,8 +58,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun buildUi() {
+        val compactLayout = resources.configuration.screenWidthDp < 600
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = if (compactLayout) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             setBackgroundColor(Color.rgb(10, 14, 22))
             setPadding(20, 16, 20, 16)
         }
@@ -84,7 +85,7 @@ class MainActivity : ComponentActivity() {
             setText(preferences.lastPlaylistUrl())
         }
         val importButton = Button(this).apply {
-            text = "导入 / 聚合直播源"
+            text = "添加并导入 M3U / TXT"
             textSize = 16f
             setOnClickListener { importPlaylist() }
         }
@@ -144,8 +145,17 @@ class MainActivity : ComponentActivity() {
         content.addView(status)
         content.addView(programInfo, LinearLayout.LayoutParams.MATCH_PARENT, 72)
         content.addView(playerView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(sidebar, LinearLayout.LayoutParams(390, LinearLayout.LayoutParams.MATCH_PARENT))
-        root.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        if (compactLayout) {
+            root.addView(sidebar, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(420)
+            ))
+            root.addView(content, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            ))
+        } else {
+            root.addView(sidebar, LinearLayout.LayoutParams(dp(360), LinearLayout.LayoutParams.MATCH_PARENT))
+            root.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        }
         setContentView(root)
         importButton.requestFocus()
     }
@@ -197,10 +207,16 @@ class MainActivity : ComponentActivity() {
                 val text = withContext(Dispatchers.IO) {
                     downloadText(address, 15 * 1024 * 1024)
                 }
+                val trimmed = text.trimStart()
+                if (trimmed.startsWith("<!doctype html", true) ||
+                    trimmed.startsWith("<html", true) ||
+                    trimmed.contains("<html", true)
+                ) {
+                    error("服务器返回的是网页 HTML，不是 M3U/TXT 播放列表。请使用订阅文件的直链（通常以 .m3u、.m3u8 或 .txt 结尾），不要填写 GitHub 项目主页。")
+                }
                 val parsed = PlaylistParser.parse(text)
                 if (parsed.isEmpty()) {
-                    status.text = "没有解析到频道，请检查订阅格式"
-                    return@launch
+                    error("下载成功，但没有解析到频道。请确认地址返回的是 M3U/TXT 文件，而不是网页、登录页或错误提示。")
                 }
                 val merged = ChannelCatalog.merge(channels + parsed)
                 channels.clear()
@@ -385,6 +401,9 @@ class MainActivity : ComponentActivity() {
     private fun updateChannelCount() {
         channelCount.text = "频道：${channels.size} · 源：${preferences.sourceUrls().size} · EPG：${programmes.size}"
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun isHttpUrl(value: String): Boolean =
         value.startsWith("http://", true) || value.startsWith("https://", true)
