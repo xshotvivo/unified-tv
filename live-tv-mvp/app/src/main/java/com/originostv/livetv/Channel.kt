@@ -23,7 +23,7 @@ object M3uParser {
                     val comma = line.indexOf(',')
                     val metadata = if (comma >= 0) line.substring(0, comma) else line
                     name = if (comma >= 0 && comma < line.lastIndex) line.substring(comma + 1).trim() else "未命名频道"
-                    val attrs = Regex("""([A-Za-z0-9_-]+)="([^"]*)""")
+                    val attrs = Regex("""([A-Za-z0-9_-]+)="([^"]*)"""" )
                         .findAll(metadata)
                         .associate { it.groupValues[1].lowercase() to it.groupValues[2] }
                     group = attrs["group-title"].orEmpty()
