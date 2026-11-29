@@ -85,7 +85,7 @@ class MainActivity : Activity() {
         sidebar.addView(playlistUrl, LinearLayout.LayoutParams.MATCH_PARENT, 54)
         sidebar.addView(importButton, LinearLayout.LayoutParams.MATCH_PARENT, 52)
         sidebar.addView(channelCount)
-        sidebar.addView(channelScroll, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        sidebar.addView(channelScroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         status = TextView(this).apply {
@@ -100,7 +100,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.BLACK)
         }
         content.addView(status)
-        content.addView(playerView, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        content.addView(playerView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(sidebar, LinearLayout.LayoutParams(390, LinearLayout.LayoutParams.MATCH_PARENT))
         root.addView(content, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         setContentView(root)
