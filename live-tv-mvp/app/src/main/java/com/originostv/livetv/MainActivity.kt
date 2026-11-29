@@ -122,8 +122,8 @@ class MainActivity : Activity() {
                 override fun onPlayerError(error: PlaybackException) {
                     status.text = "播放失败：" + error.errorCodeName
                 }
-                override fun onRenderedFirstFrame() {
-                    status.text = "正在播放"
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) status.text = "播放器运行中"
                 }
             })
         }
