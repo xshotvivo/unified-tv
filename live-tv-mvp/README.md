@@ -20,6 +20,12 @@ gradle --no-daemon testDebugUnitTest assembleDebug
 
 GitHub Actions runs unit tests and assembles a debug APK. Artifacts are retained for 7 days.
 
+## Subscription workflow
+- On compact/phone-width screens the app switches to a vertical layout; on TV-width screens it uses a landscape sidebar/player layout.
+- Paste a direct HTTP(S) M3U/TXT file URL into the subscription field, then press **添加并导入 M3U / TXT**. A GitHub repository homepage is HTML, not a playlist file.
+- **管理已添加订阅** lists saved subscription URLs and allows removing one; remaining sources are reloaded.
+- If a URL returns an HTML page or a playlist with no parseable channels, the app reports that distinction instead of silently leaving the counters at zero.
+
 ## Current limitations
 - No third-party channel URLs, private credentials, or personal-use subscriptions are bundled.
 - TXT parser currently targets common `name,url` and `,#genre#` formats; provider-specific variants may need adapters.
