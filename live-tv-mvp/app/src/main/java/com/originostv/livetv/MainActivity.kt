@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private val channels = mutableListOf<Channel>()
     private var programmes: List<Programme> = emptyList()
     private var selectedChannel: Channel? = null
+    private var streamIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,7 +163,19 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 override fun onPlayerError(error: PlaybackException) {
-                    status.text = "播放失败：" + error.errorCodeName
+                    val channel = selectedChannel
+                    val nextIndex = streamIndex + 1
+                    android.util.Log.w(
+                        "UTOSLiveTV",
+                        "Playback error channel=${channel?.name ?: "unknown"} streamIndex=$streamIndex code=${error.errorCodeName}"
+                    )
+                    if (channel != null && nextIndex < channel.streamUrls.size) {
+                        streamIndex = nextIndex
+                        status.text = "当前线路失败，正在切换备用线路（${nextIndex + 1}/${channel.streamUrls.size}）"
+                        startSelectedStream(channel, nextIndex)
+                    } else {
+                        status.text = "播放失败（已尝试全部线路）：" + error.errorCodeName
+                    }
                 }
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) status.text = "正在播放"
@@ -189,9 +202,8 @@ class MainActivity : ComponentActivity() {
                     status.text = "没有解析到频道，请检查订阅格式"
                     return@launch
                 }
-                val merged = (channels + parsed).distinctBy { it.url }
                 channels.clear()
-                channels.addAll(merged)
+                channels.addAll(ChannelCatalog.merge(channels + parsed))
                 preferences.addSourceUrl(address)
                 preferences.setLastPlaylistUrl(address)
                 renderChannels()
@@ -222,7 +234,7 @@ class MainActivity : ComponentActivity() {
                 restored.distinctBy { it.url } to failed
             }
             channels.clear()
-            channels.addAll(result.first)
+            channels.addAll(ChannelCatalog.merge(result.first))
             renderChannels()
             updateChannelCount()
             status.text = "已恢复 ${channels.size} 个频道；失败订阅：${result.second}"
@@ -329,10 +341,16 @@ class MainActivity : ComponentActivity() {
 
     private fun playChannel(channel: Channel) {
         selectedChannel = channel
+        streamIndex = 0
         updateProgramInfo()
         status.text = "正在打开：" + channel.name
+        startSelectedStream(channel, streamIndex)
+    }
+
+    private fun startSelectedStream(channel: Channel, index: Int) {
+        val streamUrl = channel.streamUrls.getOrNull(index) ?: return
         player?.apply {
-            setMediaItem(MediaItem.fromUri(channel.url))
+            setMediaItem(MediaItem.fromUri(streamUrl))
             prepare()
             playWhenReady = true
         }
