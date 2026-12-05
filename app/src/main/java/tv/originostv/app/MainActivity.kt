@@ -212,7 +212,7 @@ class MainActivity : Activity() {
             topMargin = dp(20)
             bottomMargin = dp(26)
         })
-        clockTick.run()
+        clockLabel.text = SimpleDateFormat("EEEE  ·  HH:mm", Locale.getDefault()).format(Date())
     }
 
     private fun addHero(page: LinearLayout) {
