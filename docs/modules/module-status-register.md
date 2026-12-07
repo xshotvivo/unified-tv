@@ -7,7 +7,7 @@
 |---|---|---:|---:|---:|
 | Experience shell / launcher | Android home shell implemented on v1.0/r700-delivery; CI/device validation pending | No | CI run #43 PASS; no R700 test | No |
 | App Library | App discovery and launch UI implemented in delivery app; CI/device validation pending | No | CI pending; no R700 test | No |
-| Playback System | Engine-neutral PlaybackEngine contract and tests implemented; concrete Media3 adapter pending | No | CI pending; no R700 playback test | No |
+| Playback System | PlaybackEngine contract, source validator and Media3 1.8.1 adapter implemented; HLS dependency added; playback UI pending | No | Latest CI pending; no R700 playback test | No |
 | Live TV / IPTV | Partial parser/EPG domain implementation and unit tests migrated to delivery app; network/player integration pending | No | CI pending; no R700 test | No |
 | Sports Live Center | Separate module scope established for research | No | No | No |
 | Media Center / local library | Proposed module specification | No | No | No |
