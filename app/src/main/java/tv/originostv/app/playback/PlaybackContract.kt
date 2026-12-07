@@ -1,5 +1,7 @@
 package tv.originostv.app.playback
 
+import java.net.URI
+
 /**
  * Engine-neutral playback boundary shared by Live TV and Media Center.
  * UI/domain code must not depend on Media3, LibVLC or another concrete engine.
@@ -89,4 +91,67 @@ interface PlaybackEngine {
     fun stop()
     fun snapshot(): PlaybackSnapshot
     fun release()
+}
+
+
+/**
+ * Shared source policy applied before a request reaches any playback engine.
+ * HTTP cleartext remains disabled until a separately reviewed per-source opt-in exists.
+ */
+object PlaybackRequestValidator {
+    private const val MAX_HEADERS = 16
+    private const val MAX_HEADER_VALUE_LENGTH = 4_096
+    private const val MAX_HEADER_BYTES = 8_192
+    private val headerName = Regex("^[A-Za-z0-9-]+$")
+    private val forbiddenHeaders = setOf(
+        "host",
+        "connection",
+        "content-length",
+        "transfer-encoding"
+    )
+
+    fun validate(request: PlaybackRequest) {
+        require(request.uri.isNotBlank()) { "Playback URI is blank" }
+        val uri = try {
+            URI(request.uri.trim())
+        } catch (_: Exception) {
+            throw IllegalArgumentException("Playback URI is malformed")
+        }
+        val scheme = uri.scheme?.lowercase()
+        when (scheme) {
+            "https" -> {
+                require(!uri.host.isNullOrBlank()) { "HTTPS URI must include a host" }
+                require(uri.rawUserInfo.isNullOrBlank()) {
+                    "Credentials must not be embedded in the media URL"
+                }
+                require(uri.port == -1 || uri.port in 1..65535) { "Invalid media URL port" }
+            }
+            "content" -> require(!uri.rawAuthority.isNullOrBlank()) {
+                "Content URI must include an authority"
+            }
+            "file" -> require(!uri.path.isNullOrBlank()) { "File URI must include a path" }
+            "http" -> throw IllegalArgumentException(
+                "Cleartext HTTP is disabled until a per-source opt-in policy exists"
+            )
+            else -> throw IllegalArgumentException(
+                "Only HTTPS, content and file media sources are supported"
+            )
+        }
+
+        require(request.headers.size <= MAX_HEADERS) { "Too many request headers" }
+        var totalHeaderBytes = 0
+        request.headers.forEach { (name, value) ->
+            require(headerName.matches(name)) { "Invalid request header name" }
+            require(name.lowercase() !in forbiddenHeaders) { "Restricted request header" }
+            require(value.length <= MAX_HEADER_VALUE_LENGTH) {
+                "Request header value is too long"
+            }
+            require(!value.contains('\r') && !value.contains('\n')) {
+                "Request header contains a line break"
+            }
+            totalHeaderBytes += name.toByteArray(Charsets.UTF_8).size +
+                value.toByteArray(Charsets.UTF_8).size
+        }
+        require(totalHeaderBytes <= MAX_HEADER_BYTES) { "Request headers exceed the size limit" }
+    }
 }
