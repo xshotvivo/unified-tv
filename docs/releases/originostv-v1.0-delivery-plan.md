@@ -67,11 +67,12 @@ No source code/build system currently exists on `main` as of the initial reposit
 ### Gate 0 — Establish reproducible engineering baseline
 - [x] Add Android build system, pinned toolchain/dependencies and CI build.
 - [x] Add app skeleton, package/application ID, versioning and artifact naming.
-- [ ] Add meaningful static checks and behavioral automated tests. The current version-contract test is only a placeholder and does not count as functional coverage.
+- [ ] Add static analysis/lint gates.
+- [x] Add minimal app identity/version contract tests (3 unit tests). Focus-navigation, lifecycle and playback behavior coverage remains pending.
 - [x] Produce first debug APK and record SHA-256.
 - [ ] Confirm the APK installs and launches on an emulator or test device before R700 changes.
 
-**Evidence — 2026-12-07:** CI run #13 (https://github.com/xshotvivo/unified-tv/actions/runs/47839174068) passed for commit e466d6de47643ee78873cd76fb9b5e72a639f1c8; the originostv-debug-apk artifact was uploaded (artifact ID 16068301578). Downloaded APK SHA-256: ef9c733ae86f9bd0ac41bde2a830ee3925458d50a442a3733d766393c3ea6cf1. The manifest XML was parsed locally and its separate Leanback and opt-in HOME intent filters were confirmed. This is build/static evidence only; installation and R700 behavior remain unverified.
+**Evidence — 2026-12-07:** CI run #20 (https://github.com/xshotvivo/unified-tv/actions/runs/47840879542) passed for commit 9298cd575cc91c91cc1c3cf07425af1dbe3ad82c; the unit-test task and debug APK assembly both passed. The originostv-debug-apk artifact was uploaded (artifact ID 16070085660). Downloaded APK SHA-256: 13d5ac3bdfbd23aef7db38acba4c02e618c42d3a2323b03af145df1ffd4ab4c8. The manifest XML was parsed locally and its separate Leanback and opt-in HOME intent filters were confirmed. The first BuildConfig-backed test attempt exposed that BuildConfig generation was disabled; enabling it explicitly fixed the compile failure and the next CI run passed. This is build/static/unit-contract evidence only; installation and R700 behavior remain unverified.
 
 ### Gate 1 — R700 device baseline and recovery
 - [ ] Record exact model suffix, build fingerprint, firmware, ABI, SoC/codec inventory where exposed, RAM/storage and network state.
