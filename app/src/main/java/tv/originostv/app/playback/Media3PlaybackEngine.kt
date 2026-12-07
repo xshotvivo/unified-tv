@@ -110,7 +110,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     override fun open(request: PlaybackRequest) {
         checkMainThread()
         try {
-            validateRequest(request)
+            PlaybackRequestValidator.validate(request)
             player?.release()
             currentRequest = request
             playRequested = false
@@ -209,35 +209,6 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     fun setVideoSurfaceView(surfaceView: SurfaceView?) {
         checkMainThread()
         player?.setVideoSurfaceView(surfaceView)
-    }
-
-    private fun validateRequest(request: PlaybackRequest) {
-        require(request.uri.isNotBlank()) { "Playback URI is blank" }
-        val uri = Uri.parse(request.uri.trim())
-        val scheme = uri.scheme?.lowercase()
-        require(scheme in setOf("https", "content", "file")) {
-            if (scheme == "http") {
-                "Cleartext HTTP is disabled until a per-source opt-in policy exists"
-            } else {
-                "Only HTTPS, content and file media sources are supported"
-            }
-        }
-        require(uri.host.isNullOrBlank() || uri.userInfo.isNullOrBlank()) {
-            "Credentials must not be embedded in the media URL"
-        }
-        require(request.headers.size <= MAX_HEADERS) { "Too many request headers" }
-        var totalHeaderBytes = 0
-        request.headers.forEach { (name, value) ->
-            require(HEADER_NAME.matches(name)) { "Invalid request header name" }
-            require(name.lowercase() !in FORBIDDEN_HEADERS) { "Restricted request header" }
-            require(value.length <= MAX_HEADER_VALUE_LENGTH) { "Request header value is too long" }
-            require(!value.contains('\r') && !value.contains('\n')) {
-                "Request header contains a line break"
-            }
-            totalHeaderBytes += name.toByteArray(Charsets.UTF_8).size +
-                value.toByteArray(Charsets.UTF_8).size
-        }
-        require(totalHeaderBytes <= MAX_HEADER_BYTES) { "Request headers exceed the size limit" }
     }
 
     private fun publish(
