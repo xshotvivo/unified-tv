@@ -18,7 +18,7 @@ object ChannelCatalog {
         channels.forEach { channel ->
             val id = channel.tvgId.trim()
             val key = if (id.isNotBlank()) {
-                "id:\${id.lowercase()}"
+                "id:" + id.lowercase()
             } else {
                 val normalizedGroup = channel.group.trim().replace(Regex("\\s+"), " ").lowercase()
                 val normalizedName = channel.name.trim().replace(Regex("\\s+"), " ").lowercase()
