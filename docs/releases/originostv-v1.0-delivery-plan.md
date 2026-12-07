@@ -67,12 +67,14 @@ No source code/build system currently exists on `main` as of the initial reposit
 ### Gate 0 — Establish reproducible engineering baseline
 - [x] Add Android build system, pinned toolchain/dependencies and CI build.
 - [x] Add app skeleton, package/application ID, versioning and artifact naming.
-- [ ] Add static analysis/lint gates.
+- [x] Add Android Lint to the required CI pipeline; lintDebug passed in CI run #43.
 - [x] Add minimal app identity/version contract tests (3 unit tests). Focus-navigation, lifecycle and playback behavior coverage remains pending.
 - [x] Produce first debug APK and record SHA-256.
 - [ ] Confirm the APK installs and launches on an emulator or test device before R700 changes.
 
-**Evidence — 2026-12-07:** CI run #25 (https://github.com/xshotvivo/unified-tv/actions/runs/47842707583) passed for commit `1fcbbef1d16145a26b13a609f137de9fe9fe66de`; unit tests and debug APK assembly passed. Artifact ID: `16070801318`. Downloaded APK SHA-256: `b82b595ad49c120d99311e17fcd10c0d3d33c6363dc338d471f44b5f69ca950f`. The app-discovery query now merges Leanback and standard launcher activities. The manifest XML was parsed and its separate Leanback and opt-in HOME intent filters were confirmed. This is build/static/unit-contract evidence only; installation and R700 behavior remain unverified.
+**Historical evidence — 2026-12-07:** CI run #25 (https://github.com/xshotvivo/unified-tv/actions/runs/47842707583) passed for commit `1fcbbef1d16145a26b13a609f137de9fe9fe66de`; unit tests and debug APK assembly passed. Artifact ID: `16070801318`. Downloaded APK SHA-256: `b82b595ad49c120d99311e17fcd10c0d3d33c6363dc338d471f44b5f69ca950f`. The app-discovery query now merges Leanback and standard launcher activities. The manifest XML was parsed and its separate Leanback and opt-in HOME intent filters were confirmed. This is build/static/unit-contract evidence only; installation and R700 behavior remain unverified.
+
+**Latest delivery evidence — 2026-12-07:** CI run #43 (https://github.com/xshotvivo/unified-tv/actions/runs/47845506266) passed unit tests, Android Lint and debug APK assembly for commit `746ae0a77faeb9779407e11be34192dba35d1ac6`. Artifact ID `16069554940`; APK SHA-256 `2936c965b2576689cb52b0f4b45724c798aa7c1f7102fc8af1f46719006bb3bf`. The suite contains 14 unit tests: 3 app identity/version tests and 11 Live TV parser/catalog/XMLTV tests. The APK includes the Leanback banner and target SDK 35. This remains CI/build/unit-test evidence only; no install or R700 test has been performed.
 
 ### Gate 1 — R700 device baseline and recovery
 - [ ] Record exact model suffix, build fingerprint, firmware, ABI, SoC/codec inventory where exposed, RAM/storage and network state.
@@ -143,10 +145,10 @@ A source document, successful compilation, emulator screenshot or isolated happy
 
 | Module | Planning | Source implementation | Build/deploy | R700 test | Acceptance |
 |---|---|---|---|---|---|
-| M1 Engineering Foundation | Partial | Android app/build/CI baseline exists | CI APK PASS | Not run | Not accepted |
-| M2 TV Foundation | Partial | Home shell + optional HOME intent exists | CI APK PASS | Not run | Not accepted |
+| M1 Engineering Foundation | Partial | Android app/build/CI + lint gates exist | CI run #43 PASS | Not run | Not accepted |
+| M2 TV Foundation | Partial | Home shell, app discovery, Leanback banner + optional HOME intent exist | CI run #43 PASS | Not run | Not accepted |
 | M3 Super Player | Partial | No shared player contract integrated into delivery app | Not run | Not run | Not accepted |
-| M4 Live TV | Partial | Separate MVP app branch with parser/EPG/player code; not integrated into delivery app | Standalone CI APK PASS | Not run | Not accepted |
+| M4 Live TV | Partial | M3U/TXT parser, channel catalog, XMLTV parser and now/next logic integrated; network/player UI pending | CI run #43 unit tests PASS | Not run | Not accepted |
 | M5 Media Center | Partial | Music domain model and UMI adapters exist on separate branches; no integrated TV library UI | Core tests PASS on separate branch; no delivery APK | Not run | Not accepted |
 | M6 Real Device Acceptance | Partial | Procedures defined; device evidence bundle not yet collected | Not run | Not run | Not accepted |
 
@@ -156,10 +158,10 @@ This is a status snapshot from inspected branches and recorded CI evidence. It i
 
 1. Obtain the exact R700 read-only device inventory and verify the OEM launcher recovery path.
 2. Install the current debug APK without changing the default launcher; verify launch, D-pad, Back, Home and app discovery.
-3. Extract the Live TV MVP into the delivery app behind a feature boundary; first review network security and source-URL handling.
-4. Define and test the shared playback contract before connecting Live TV and Media Center.
+3. Add bounded local/remote playlist import, strict URI validation and safe download limits before network access.
+4. Define and test the shared playback contract, then integrate Media3 behind it.
 5. Build the local Media Center and music experience as separate features on the same foundation.
-6. Keep Origin Browser, Multi-Screen and AI Agent in the post-V1.0 expansion backlog; do not silently drop them or mix unbuilt features into V1.0 acceptance.
+6. Keep Origin Browser, Multi-Screen and AI Agent in the tracked expansion backlog; do not silently drop them or mix unbuilt features into V1.0 acceptance.
 
 ## 10. Change control
 
