@@ -147,7 +147,7 @@ A source document, successful compilation, emulator screenshot or isolated happy
 |---|---|---|---|---|---|
 | M1 Engineering Foundation | Partial | Android app/build/CI + lint gates exist | CI run #43 PASS | Not run | Not accepted |
 | M2 TV Foundation | Partial | Home shell, app discovery, Leanback banner + optional HOME intent exist | CI run #43 PASS | Not run | Not accepted |
-| M3 Super Player | Partial | No shared player contract integrated into delivery app | Not run | Not run | Not accepted |
+| M3 Super Player | Partial | Engine-neutral PlaybackEngine contract added; concrete Media3 adapter pending | Latest CI pending | Not run | Not accepted |
 | M4 Live TV | Partial | M3U/TXT parser, channel catalog, XMLTV parser and now/next logic integrated; network/player UI pending | CI run #43 unit tests PASS | Not run | Not accepted |
 | M5 Media Center | Partial | Music domain model and UMI adapters exist on separate branches; no integrated TV library UI | Core tests PASS on separate branch; no delivery APK | Not run | Not accepted |
 | M6 Real Device Acceptance | Partial | Procedures defined; device evidence bundle not yet collected | Not run | Not run | Not accepted |
