@@ -52,3 +52,75 @@ class PlaybackContractTest {
         assertFalse(runCatching { PlaybackSnapshot(bufferedPositionMs = -1L) }.isSuccess)
     }
 }
+
+
+class PlaybackRequestValidatorTest {
+    @Test
+    fun acceptsHttpsAndLocalContentUris() {
+        PlaybackRequestValidator.validate(
+            PlaybackRequest(uri = "https://media.example/live.m3u8")
+        )
+        PlaybackRequestValidator.validate(
+            PlaybackRequest(uri = "content://tv.originostv.provider/media/1")
+        )
+        PlaybackRequestValidator.validate(
+            PlaybackRequest(uri = "file:///storage/emulated/0/Movies/sample.mp4")
+        )
+    }
+
+    @Test
+    fun rejectsCleartextHttpUntilExplicitPolicyExists() {
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(uri = "http://media.example/live.m3u8")
+            )
+        }.isSuccess)
+    }
+
+    @Test
+    fun rejectsEmbeddedCredentialsAndInvalidPorts() {
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(uri = "https://user:password@media.example/live.m3u8")
+            )
+        }.isSuccess)
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(uri = "https://media.example:70000/live.m3u8")
+            )
+        }.isSuccess)
+    }
+
+    @Test
+    fun rejectsHeaderInjectionAndRestrictedHeaders() {
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(
+                    uri = "https://media.example/live.m3u8",
+                    headers = mapOf("Authorization" to "Bearer token\r\nHost: attacker.example")
+                )
+            )
+        }.isSuccess)
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(
+                    uri = "https://media.example/live.m3u8",
+                    headers = mapOf("Host" to "attacker.example")
+                )
+            )
+        }.isSuccess)
+    }
+
+    @Test
+    fun rejectsExcessiveHeaderCountAndMalformedUris() {
+        val headers = (1..17).associate { "X-Test-$it" to "value" }
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(
+                PlaybackRequest(uri = "https://media.example/live.m3u8", headers = headers)
+            )
+        }.isSuccess)
+        assertFalse(runCatching {
+            PlaybackRequestValidator.validate(PlaybackRequest(uri = "not a uri"))
+        }.isSuccess)
+    }
+}
