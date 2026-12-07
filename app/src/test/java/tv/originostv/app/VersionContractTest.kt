@@ -16,7 +16,7 @@ class VersionContractTest {
         assertTrue("Version name must not be blank", version.isNotBlank())
         assertTrue(
             "Version name must use MAJOR.MINOR.PATCH form",
-            Regex("""^\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.-]+)?$""").matches(version)
+            Regex("""^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$""").matches(version)
         )
     }
 
