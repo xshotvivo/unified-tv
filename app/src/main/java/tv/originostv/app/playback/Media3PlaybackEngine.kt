@@ -9,6 +9,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -20,6 +21,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
  * All methods are main-thread confined. HTTP cleartext is intentionally rejected:
  * the app does not globally weaken Android's cleartext network policy.
  */
+@OptIn(UnstableApi::class)
 class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     override val engineId: String = "media3-1.8.1"
 
@@ -29,6 +31,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     private var currentRequest: PlaybackRequest? = null
     private var currentSnapshot = PlaybackSnapshot()
     private var playRequested = false
+    private var hasStarted = false
 
     private val media3Listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -40,7 +43,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
                 Player.STATE_BUFFERING -> PlaybackState.BUFFERING
                 Player.STATE_READY -> when {
                     player?.isPlaying == true -> PlaybackState.PLAYING
-                    playRequested -> PlaybackState.PAUSED
+                    hasStarted && !playRequested -> PlaybackState.PAUSED
                     else -> PlaybackState.READY
                 }
                 Player.STATE_ENDED -> PlaybackState.ENDED
@@ -54,8 +57,9 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
                 currentSnapshot.state == PlaybackState.RELEASED
             ) return
             val state = if (isPlaying) {
+                hasStarted = true
                 PlaybackState.PLAYING
-            } else if (player?.playbackState == Player.STATE_READY && playRequested) {
+            } else if (player?.playbackState == Player.STATE_READY && hasStarted && !playRequested) {
                 PlaybackState.PAUSED
             } else if (player?.playbackState == Player.STATE_READY) {
                 PlaybackState.READY
@@ -109,11 +113,13 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
 
     override fun open(request: PlaybackRequest) {
         checkMainThread()
+        player?.release()
+        player = null
+        currentRequest = request
+        playRequested = false
+        hasStarted = false
         try {
             PlaybackRequestValidator.validate(request)
-            player?.release()
-            currentRequest = request
-            playRequested = false
 
             val httpFactory = DefaultHttpDataSource.Factory().apply {
                 setConnectTimeoutMs(CONNECT_TIMEOUT_MS)
@@ -140,6 +146,8 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
             publish(PlaybackState.PREPARING)
             newPlayer.prepare()
         } catch (error: IllegalArgumentException) {
+            player?.release()
+            player = null
             publishFailure(
                 PlaybackErrorCode.INVALID_REQUEST,
                 "媒体地址或请求参数无效",
@@ -147,6 +155,8 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
                 error.javaClass.simpleName
             )
         } catch (error: Exception) {
+            player?.release()
+            player = null
             publishFailure(
                 PlaybackErrorCode.ENGINE,
                 "播放器初始化失败",
@@ -161,9 +171,6 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
         val activePlayer = player ?: return
         playRequested = true
         activePlayer.play()
-        if (activePlayer.playbackState == Player.STATE_READY && !activePlayer.isPlaying) {
-            publish(PlaybackState.PAUSED)
-        }
     }
 
     override fun pause() {
@@ -171,7 +178,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
         val activePlayer = player ?: return
         playRequested = false
         activePlayer.pause()
-        if (activePlayer.playbackState == Player.STATE_READY) {
+        if (activePlayer.playbackState == Player.STATE_READY && hasStarted) {
             publish(PlaybackState.PAUSED)
         }
     }
@@ -185,6 +192,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     override fun stop() {
         checkMainThread()
         playRequested = false
+        hasStarted = false
         player?.stop()
         currentRequest = null
         publish(PlaybackState.IDLE)
@@ -202,6 +210,7 @@ class Media3PlaybackEngine(context: Context) : PlaybackEngine {
         player = null
         currentRequest = null
         playRequested = false
+        hasStarted = false
         publish(PlaybackState.RELEASED)
     }
 
