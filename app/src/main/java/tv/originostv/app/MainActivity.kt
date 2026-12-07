@@ -359,21 +359,20 @@ class MainActivity : Activity() {
     }
 
     private fun loadLaunchableApps(): List<ResolveInfo> {
-        val leanbackIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
-        val leanbackApps = packageManager.queryIntentActivities(
+        val leanbackIntent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+        val launcherIntent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+
+        // TV apps and ordinary launcher apps are separate populations. Merge
+        // both query results so one Leanback app cannot hide mobile-style apps.
+        val candidates = packageManager.queryIntentActivities(
             leanbackIntent,
             PackageManager.MATCH_DEFAULT_ONLY
+        ) + packageManager.queryIntentActivities(
+            launcherIntent,
+            PackageManager.MATCH_DEFAULT_ONLY
         )
-
-        val candidates = if (leanbackApps.isNotEmpty()) {
-            leanbackApps
-        } else {
-            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            packageManager.queryIntentActivities(
-                launcherIntent,
-                PackageManager.MATCH_DEFAULT_ONLY
-            )
-        }
 
         return candidates
             .filter { it.activityInfo?.packageName != packageName }
