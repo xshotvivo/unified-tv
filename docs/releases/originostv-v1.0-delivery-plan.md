@@ -65,11 +65,13 @@ No source code/build system currently exists on `main` as of the initial reposit
 ## 5. P0 execution gates
 
 ### Gate 0 — Establish reproducible engineering baseline
-- [ ] Add Android build system, pinned toolchain/dependencies and CI build.
-- [ ] Add app skeleton, package/application ID, versioning and artifact naming.
-- [ ] Add static checks and a minimal automated test suite.
-- [ ] Produce first debug APK and record SHA-256.
+- [x] Add Android build system, pinned toolchain/dependencies and CI build.
+- [x] Add app skeleton, package/application ID, versioning and artifact naming.
+- [ ] Add meaningful static checks and behavioral automated tests. The current version-contract test is only a placeholder and does not count as functional coverage.
+- [x] Produce first debug APK and record SHA-256.
 - [ ] Confirm the APK installs and launches on an emulator or test device before R700 changes.
+
+**Evidence — 2026-12-07:** CI run #13 (https://github.com/xshotvivo/unified-tv/actions/runs/47839174068) passed for commit e466d6de47643ee78873cd76fb9b5e72a639f1c8; the originostv-debug-apk artifact was uploaded (artifact ID 16068301578). Downloaded APK SHA-256: ef9c733ae86f9bd0ac41bde2a830ee3925458d50a442a3733d766393c3ea6cf1. The manifest XML was parsed locally and its separate Leanback and opt-in HOME intent filters were confirmed. This is build/static evidence only; installation and R700 behavior remain unverified.
 
 ### Gate 1 — R700 device baseline and recovery
 - [ ] Record exact model suffix, build fingerprint, firmware, ABI, SoC/codec inventory where exposed, RAM/storage and network state.
@@ -136,26 +138,27 @@ A source document, successful compilation, emulator screenshot or isolated happy
 | Security | Least privilege, verified sources/artifacts, no secrets in logs, reversible changes | Reopen for threat-model or acceptance failure |
 | Long stability | 8-hour soak target | Threshold may be revised only from measured baseline and documented decision |
 
-## 8. Current status snapshot — 2026-11-22
+## 8. Current status snapshot — 2026-12-07
 
 | Module | Planning | Source implementation | Build/deploy | R700 test | Acceptance |
 |---|---|---|---|---|---|
-| M1 Engineering Foundation | Partial | Not started | Not run | Not run | Not accepted |
-| M2 TV Foundation | Partial | Not started | Not run | Not run | Not accepted |
-| M3 Super Player | Partial | Not started | Not run | Not run | Not accepted |
-| M4 Live TV | Partial | Not started | Not run | Not run | Not accepted |
-| M5 Media Center | Partial | Not started | Not run | Not run | Not accepted |
-| M6 Real Device Acceptance | Partial | Test tooling not started | Not run | Not run | Not accepted |
+| M1 Engineering Foundation | Partial | Android app/build/CI baseline exists | CI APK PASS | Not run | Not accepted |
+| M2 TV Foundation | Partial | Home shell + optional HOME intent exists | CI APK PASS | Not run | Not accepted |
+| M3 Super Player | Partial | No shared player contract integrated into delivery app | Not run | Not run | Not accepted |
+| M4 Live TV | Partial | Separate MVP app branch with parser/EPG/player code; not integrated into delivery app | Standalone CI APK PASS | Not run | Not accepted |
+| M5 Media Center | Partial | Music domain model and UMI adapters exist on separate branches; no integrated TV library UI | Core tests PASS on separate branch; no delivery APK | Not run | Not accepted |
+| M6 Real Device Acceptance | Partial | Procedures defined; device evidence bundle not yet collected | Not run | Not run | Not accepted |
 
-This is a status snapshot from the inspected repository and available evidence. It is not a percentage-complete estimate.
+This is a status snapshot from inspected branches and recorded CI evidence. It is not a percentage-complete estimate. No R700 install, remote-control test, playback test or soak test is claimed.
 
 ## 9. Immediate next actions
 
-1. Create the minimal Android project and CI build, then prove a reproducible APK artifact.
-2. Obtain the exact R700 read-only device inventory and verified recovery baseline.
-3. Implement a minimal remote-first home that can be installed and launched before adding media features.
-4. Add the playback contract and deterministic local playback test.
-5. Integrate Live TV and Media Center only through the shared playback/foundation contracts.
+1. Obtain the exact R700 read-only device inventory and verify the OEM launcher recovery path.
+2. Install the current debug APK without changing the default launcher; verify launch, D-pad, Back, Home and app discovery.
+3. Extract the Live TV MVP into the delivery app behind a feature boundary; first review network security and source-URL handling.
+4. Define and test the shared playback contract before connecting Live TV and Media Center.
+5. Build the local Media Center and music experience as separate features on the same foundation.
+6. Keep Origin Browser, Multi-Screen and AI Agent in the post-V1.0 expansion backlog; do not silently drop them or mix unbuilt features into V1.0 acceptance.
 
 ## 10. Change control
 
