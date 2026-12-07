@@ -5,7 +5,7 @@
 
 | Module | Architecture / planning state | Deployed | Repeatable device/service test | Production acceptance |
 |---|---|---:|---:|---:|
-| Experience shell / launcher | Android home shell implemented on v1.0/r700-delivery; CI/device validation pending | No | CI pending; no R700 test | No |
+| Experience shell / launcher | Android home shell implemented on v1.0/r700-delivery; CI/device validation pending | No | CI run #43 PASS; no R700 test | No |
 | App Library | App discovery and launch UI implemented in delivery app; CI/device validation pending | No | CI pending; no R700 test | No |
 | Playback System | Engine-neutral design proposed | No | No | No |
 | Live TV / IPTV | Partial parser/EPG domain implementation and unit tests migrated to delivery app; network/player integration pending | No | CI pending; no R700 test | No |
