@@ -21,7 +21,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
  * the app does not globally weaken Android's cleartext network policy.
  */
 class Media3PlaybackEngine(context: Context) : PlaybackEngine {
-    override val engineId: String = "media3-1.11.1"
+    override val engineId: String = "media3-1.8.1"
 
     private val appContext = context.applicationContext
     private var player: ExoPlayer? = null
