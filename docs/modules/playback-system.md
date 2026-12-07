@@ -1,6 +1,6 @@
 # UTOS Playback System
 
-**Status:** Proposed engineering baseline; not implemented or validated on Toshiba R700.
+**Status:** Partial implementation in v1.0/r700-delivery: an engine-neutral Kotlin playback contract and unit tests have been added. No Media3 adapter, playback UI, or R700 validation is complete.
 **Research snapshot:** 2026-11-07.
 **First target:** Android TV / Toshiba R700, Android 12; exact firmware, SoC, RAM and decoder capabilities remain to be recorded.
 
@@ -214,3 +214,10 @@ A test passes only if playback sustains the source frame rate without unacceptab
 **Design:** AV1 compatibility target; VVC research; AV2 experimental.
 **Implementation:** no AV1/VVC/AV2 decoder integration has been completed for UTOS.
 **Device evidence:** no R700 decoder capability dump or codec benchmark is available. All R700 performance claims remain U.
+
+
+## 12. Delivery implementation checkpoint — 2026-12-07
+
+The delivery app now contains an engine-neutral PlaybackEngine contract with typed PlaybackRequest, PlaybackState, PlaybackFailure and PlaybackSnapshot models, plus listener callbacks for snapshot changes and first-frame events. Request and snapshot invariants reject blank URIs, negative positions/metrics and inconsistent FAILED/failure combinations.
+
+A concrete engine adapter is not yet implemented. Media3 remains the selected first implementation candidate per this specification; no player behavior, codec support, network playback, performance or device compatibility is claimed. Four contract tests have been added; CI verification is pending for the latest commit.
