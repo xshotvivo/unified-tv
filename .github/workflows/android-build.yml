@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Push and pull_request events for the same branch share one build slot.
+concurrency:
+  group: originostv-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
