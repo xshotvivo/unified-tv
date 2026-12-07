@@ -1,14 +1,14 @@
 # UTV Module Status Register
 
-**Snapshot:** 2026-11-09
+**Snapshot:** 2026-12-07
 **Rule:** Architecture, deployment, device testing and production acceptance are four separate fields. A candidate project or written specification is not a deployment.
 
 | Module | Architecture / planning state | Deployed | Repeatable device/service test | Production acceptance |
 |---|---|---:|---:|---:|
-| Experience shell / launcher | Proposed baseline | No | No | No |
-| App Library | Separate domain proposed | No | No | No |
+| Experience shell / launcher | Android home shell implemented on v1.0/r700-delivery; CI/device validation pending | No | CI pending; no R700 test | No |
+| App Library | App discovery and launch UI implemented in delivery app; CI/device validation pending | No | CI pending; no R700 test | No |
 | Playback System | Engine-neutral design proposed | No | No | No |
-| Live TV / IPTV | Proposed engineering baseline | No | No | No |
+| Live TV / IPTV | Partial parser/EPG domain implementation and unit tests migrated to delivery app; network/player integration pending | No | CI pending; no R700 test | No |
 | Sports Live Center | Separate module scope established for research | No | No | No |
 | Media Center / local library | Proposed module specification | No | No | No |
 | Online Video Aggregation | Optional isolated adapter proposed | No | No | No |
