@@ -3,6 +3,9 @@
 Planning baseline only; not a promise of delivery dates.
 
 ## Phase 0 — Foundation
+- [ ] Review and approve the unified engineering governance proposal; assign accountable human and domain owners.
+- [ ] Establish one portfolio task lifecycle, module ownership register, contract inventory and weekly improvement review.
+- [ ] Enforce cross-module interface review, branch/PR protections and independent quality gates in CI.
 - [ ] Establish reliability engineering baseline: incident taxonomy, severity, deadlines, bounded retries, circuit breaking, safe fallback, recovery and release gates.
 - [ ] Add CI/static quality gates and link every release requirement to an executable test and evidence record.
 - [x] Create repository and establish evidence rules.
