@@ -109,6 +109,10 @@ No root, ROM/firmware flashing, system-partition modification, factory reset, de
 **Snapshot status:** BASELINE RECORDED — NOT A RELEASE, NOT A MODULE ACCEPTANCE.
 
 
+## Governance follow-up
+
+A separate unified governance proposal has been added at [docs/architecture/unified-engineering-governance.md](../architecture/unified-engineering-governance.md). It defines organization/accountability, layered product architecture, a single task lifecycle, contract-first integration, change-control classes, quality/evidence gates and a closed feedback loop. It remains **PROPOSED** until explicit product-owner approval; it is not yet an enforced runtime process.
+
 ## 10. Branch comparison findings (2026-12-08)
 
 A GitHub compare was run for each visible feature/research branch against `main`. These are commit-graph and changed-file observations, not code-quality or test verdicts.
