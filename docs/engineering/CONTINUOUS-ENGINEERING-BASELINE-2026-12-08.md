@@ -107,3 +107,37 @@ No root, ROM/firmware flashing, system-partition modification, factory reset, de
 
 ---
 **Snapshot status:** BASELINE RECORDED — NOT A RELEASE, NOT A MODULE ACCEPTANCE.
+
+
+## 10. Branch comparison findings (2026-12-08)
+
+A GitHub compare was run for each visible feature/research branch against `main`. These are commit-graph and changed-file observations, not code-quality or test verdicts.
+
+| Branch | Relation to main | Ahead | Behind | Changed files |
+|---|---:|---:|---:|---:|
+| `v1.0/r700-delivery` | Diverged | 56 | 2 | 22 |
+| `feat/utos-live-tv-mvp-2026-11-29` | Ahead | 47 | 0 | 18 |
+| `feat/utv-live-mobile-v1` | Ahead | 9 | 0 | 9 |
+| `feat/music-media-center-foundation` | Diverged | 55 | 7 | 24 |
+| `feat/super-player-foundation` | Diverged | 4 | 7 | 4 |
+| `feat/universal-media-integration-foundation` | Diverged | 38 | 2 | 20 |
+| `feat/originostv-aic-core` | Diverged | 42 | 2 | 22 |
+| `feat/aic-runtime-observation-foundation` | Diverged | 45 | 2 | 24 |
+| `feat/aic-safety-gateway-foundation` | Diverged | 58 | 2 | 28 |
+| `feat/originostv-adaptive-runtime-control` | Diverged | 41 | 2 | 21 |
+| `feat/originostv-application-config-ecosystem` | Diverged | 41 | 2 | 23 |
+| `feat/umi-strict-json-schema-validation` | Diverged | 40 | 2 | 20 |
+| `research/2026-11-09-utv-ecosystem` | Behind | 0 | 8 | 0 |
+| `research/2026-11-16-utv-cloud-music` | Diverged | 44 | 7 | 18 |
+
+### Important branch relationships
+
+- `v1.0/r700-delivery` contains an Android application path including `app/build.gradle.kts`, an Android manifest, `MainActivity.kt`, Live TV model/parser files and a Media3 playback implementation. This is a strong candidate for the first app/build audit, not yet a release candidate.
+- `feat/utos-live-tv-mvp-2026-11-29` is a separate Live TV implementation with its own `live-tv-mvp/` Android project and CI workflow. It diverges materially from `v1.0/r700-delivery`; do not merge wholesale without duplicate-module and contract review.
+- `feat/utv-live-mobile-v1` is another separate Android app path and should be checked for whether it is a mobile companion or an alternative host app.
+- AIC branches form a progression: `feat/aic-safety-gateway-foundation` is 20 commits ahead of `feat/universal-media-integration-foundation` in the direct comparison. The AIC core and strict-schema branches are ancestors/older states relative to the safety-gateway branch in the comparisons made. Prefer auditing the most advanced coherent branch first, then cherry-pick only independently validated deltas.
+- `feat/music-media-center-foundation` and `research/2026-11-16-utv-cloud-music` share a substantial documentation change set and have diverged from `main`; reconcile their overlapping architecture and roadmap edits before integration.
+
+### Integration decision
+
+**No branch was merged and no production code was changed in this audit.** The next safe step is a read-only audit of `v1.0/r700-delivery` and `feat/utos-live-tv-mvp-2026-11-29`: inspect complete source trees, Gradle wrapper/configuration, dependency versions, CI workflows, unit tests and generated APK artifacts. Then select one canonical Android host and one Live TV implementation path.
