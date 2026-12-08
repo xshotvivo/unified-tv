@@ -1,5 +1,7 @@
 # UTV Module Status Register
 
+> **Historical snapshot:** 2026-11-09. This file is retained as the original baseline, not the current live inventory. For the 2026-12-08 branch/PR mapping and evidence-bounded module state, use [Unified Module Registry](unified-module-registry.md). Do not treat this dated snapshot as current deployment status.
+
 **Snapshot:** 2026-11-09
 **Rule:** Architecture, deployment, device testing and production acceptance are four separate fields. A candidate project or written specification is not a deployment.
 
