@@ -42,6 +42,7 @@ Numbering is an index, not an execution order and not a dependency graph. A modu
 | 11 | Security & Permissions | Permission policy, secrets, trust boundaries, privacy and audit |
 | 12 | Update & Operations | Update coordination, diagnostics, logs, recovery and rollback |
 | 13 | Quality & Acceptance | Unit, contract, integration, performance, security and device verification |
+| 14 | Engineering Intelligence & Automation | Internal runtime observation, deterministic mechanism selection, safety gateway and adaptive execution; distinct from end-user AI Assistant |
 
 ## 3. Stable module ID convention
 
