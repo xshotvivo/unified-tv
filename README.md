@@ -53,6 +53,7 @@ The first R700 phase is an Android 12 experience and integration layer, subject 
 
 ## Architecture and governance
 
+- [Unified Module Numbering & Integration](docs/architecture/originostv-module-numbering-and-integration.md): proposed stable module IDs, shared capability services, canonical data models, protocol/platform adapters and versioned contracts.
 - [Unified Engineering Governance](docs/architecture/unified-engineering-governance.md): proposed single operating model for organization, ownership, module contracts, task lifecycle, quality gates and continuous improvement. Status remains PROPOSED until owner approval.
 - [Knowledge & Research Framework](docs/research/knowledge-framework.md)
 - [Evidence & Validation](docs/engineering/evidence-and-validation.md)
