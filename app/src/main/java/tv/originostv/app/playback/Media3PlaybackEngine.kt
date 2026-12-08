@@ -21,7 +21,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
  * All methods are main-thread confined. HTTP cleartext is intentionally rejected:
  * the app does not globally weaken Android's cleartext network policy.
  */
-@OptIn(UnstableApi::class)
+@UnstableApi
 class Media3PlaybackEngine(context: Context) : PlaybackEngine {
     override val engineId: String = "media3-1.8.1"
 
