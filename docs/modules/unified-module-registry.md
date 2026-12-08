@@ -89,7 +89,7 @@ Status vocabulary: `DESIGN` = specification only; `CODE_CANDIDATE` = source exis
 
 | Branch | PR | Module mapping | Evidence-bounded status | Required next action |
 |---|---:|---|---|---|
-| `v1.0/r700-delivery` | #5 | 01.01, 01.02, 02.01, 02.02, 00.04, 03.01-03.03 | CODE_CANDIDATE; latest inspected CI run #82 failed at lint; unit tests and assembleDebug tasks ran before lint failure; no latest APK artifact | Fix Media3 lint opt-in; rerun lint/tests/build; inspect all lint findings; then complete playback UI/navigation and device tests |
+| `v1.0/r700-delivery` | #5 | 01.01, 01.02, 02.01, 02.02, 00.04, 03.01-03.03 | BUILD_VERIFIED for debug artifact at commit `598027f`: workflow #83 passed `clean lintDebug testDebugUnitTest assembleDebug`; APK SHA-256 `c2f791c8032d99b475b23c866a689e183760cbe5a3d991d425582f54ff63123b`. Still not integrated/device accepted. | Audit host shell behavior; implement playback screen/navigation and live-source repository; then perform R700 install, D-pad, playback and recovery tests |
 | `feat/utos-live-tv-mvp-2026-11-29` | #13 | 03.01-03.04, 00.07 | CI_PASS_AT_CHECKPOINT only for commit `cd4050bb` per PR description; current PR head is newer; R700 test not run | Verify CI for current head `5ea80f7`; add missing favorites/search/local import/cache and R700 playback/failover tests |
 | `feat/utv-live-mobile-v1` | #11 | Mobile companion for 03; potential future 07.01 | CODE_CANDIDATE scaffold; PR explicitly says CI and V2157A validation pending | Clarify mobile app's role; avoid equating a live-TV client with the phone-remote module; run CI and device tests |
 | `feat/music-media-center-foundation` | none observed | 05.01 (canonical music resource model); future 05.02-05.03; planned 04.x | CODE_CANDIDATE for domain model only; README marks provider/resolver, catalog, playback integration and Android TV/mobile integration pending. Local Kotlin CLI smoke test is reported in branch README, not independently reproduced here. | Inspect model invariants and test script; establish CI; then implement provider API/catalog vertical slice and reuse 00.04 playback contract |
@@ -196,7 +196,7 @@ This is a target dependency map, not a claim that runtime connections already ex
 
 | Priority | Task ID | Work | Exit evidence |
 |---|---|---|---|
-| P0 | OTV-INT-001 | Repair PR #5 lint failure and rerun full CI | Latest head has lint + unit tests + debug APK assembly passed and artifact checksum |
+| P0 | OTV-INT-001 | Repair PR #5 lint failure and rerun full CI | **DONE:** workflow #83 passed lint + unit tests + debug APK assembly; APK checksum recorded below |
 | P0 | OTV-INT-002 | Audit PR #5 host shell path | Source-reviewed app discover → launch → return + focus test coverage |
 | P0 | OTV-INT-003 | Reconcile PR #5 and PR #13 Live TV source overlap | One canonical parser/catalog/EPG contract with contract tests |
 | P0 | OTV-INT-004 | Reconcile PR #2 and PR #5 playback contracts | One canonical playback session interface and compatibility tests |
@@ -211,9 +211,12 @@ This is a target dependency map, not a claim that runtime connections already ex
 
 - Open PR inventory: 10 open draft PRs observed on 2026-12-08.
 - Branch inventory: 16 primary branches returned in the first page; the branch search returned a continuation cursor, so this is not claimed to be an exhaustive repository branch listing.
-- PR #5 current head at inspection: `bc66102e394bb193f6fbb332e08a251e1ec9b615`.
-- PR #5 workflow run #82: **FAILURE**. `testDebugUnitTest` and `assembleDebug` tasks completed before `lintDebug` failed. APK checksum and upload steps were skipped. The inspected lint error is incorrect Kotlin opt-in usage for Media3 `UnstableApi` in `Media3PlaybackEngine.kt`.
-- A focused correction was committed to `v1.0/r700-delivery`: `598027f87fcc9e146c31a43d5a197d793bd50cfd`, replacing `@OptIn(UnstableApi::class)` with the required `@UnstableApi` annotation. A workflow run for this new commit was not yet visible at snapshot time; fix is therefore **not yet CI-verified**.
+- PR #5 previous failing head: `bc66102e394bb193f6fbb332e08a251e1ec9b615`; workflow #82 failed because Media3 `UnstableApi` was annotated using Kotlin `@OptIn`, which Android Lint rejected.
+- Corrective commit on `v1.0/r700-delivery`: `598027f87fcc9e146c31a43d5a197d793bd50cfd`, replacing it with `@UnstableApi`.
+- PR #5 workflow #83: **SUCCESS** for commit `598027f`; `clean lintDebug testDebugUnitTest assembleDebug` completed successfully.
+- Debug APK SHA-256: `c2f791c8032d99b475b23c866a689e183760cbe5a3d991d425582f54ff63123b`.
+- Artifact ID: `16172935390`; uploaded ZIP SHA-256: `a43979ed79c98caf6781de43fdc46adb64755517fb58f1bcc20222747ddedffa`; artifact is retained by GitHub through 2027-03-08. [Workflow run #83](https://github.com/xshotvivo/unified-tv/actions/runs/48070635181).
+- This is hosted CI/build evidence only. No R700 installation, playback or device acceptance is implied.
 - PR #13 current head: `5ea80f745359f557a4f17bac7ea99a43744098e2`. No workflow run was returned for the inspected pull_request event at snapshot time. Earlier passing CI cited in its PR description belongs to a different commit and is not promoted to current-head evidence.
 - No R700 installation, playback, remote-control, long-run, recovery or production acceptance is recorded by this registry.
 - No PR was merged and `main` was not modified by this registry work.
