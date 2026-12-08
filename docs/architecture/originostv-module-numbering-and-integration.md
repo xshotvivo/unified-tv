@@ -59,32 +59,45 @@ Examples:
 | 01.02 | OTV-EXP-FOCUS | D-pad focus and navigation |
 | 02.01 | OTV-APP-DISCOVERY | Installed-app discovery |
 | 02.02 | OTV-APP-LAUNCH | App launch and return lifecycle |
+| 02.03 | OTV-APP-CATALOG-LIFECYCLE | Application catalog, provenance, compatibility and lifecycle |
 | 03.01 | OTV-LIVE-SOURCE | Playlist/source ingestion |
 | 03.02 | OTV-LIVE-CHANNEL | Channel catalogue and categories |
 | 03.03 | OTV-LIVE-EPG | Programme guide |
 | 03.04 | OTV-LIVE-PLAYBACK | Live playback coordination |
+| 03.05 | OTV-LIVE-SPORTS | Sports event/live center using authorized sources |
 | 04.01 | OTV-MEDIA-INDEX | Local media indexing |
 | 04.02 | OTV-MEDIA-BROWSER | Media browsing and details |
 | 04.03 | OTV-MEDIA-PLAYBACK | Video playback client |
+| 04.04 | OTV-MEDIA-ONLINE | Online video provider adapters and aggregation |
+| 04.05 | OTV-MEDIA-SERVER | NAS/home-media-server client integration |
+| 04.06 | OTV-MEDIA-PROFILES | Media experience profiles and playback preferences |
 | 05.01 | OTV-MUSIC-LIBRARY | Music library |
 | 05.02 | OTV-MUSIC-QUEUE | Queue and playback session |
 | 05.03 | OTV-MUSIC-AUDIO | Audio playback client |
 | 06.01 | OTV-FILE-MANAGER | File management |
 | 06.02 | OTV-DOWNLOAD | Download task engine |
+| 06.03 | OTV-CLOUD-DRIVE | Cloud drive and resource-sharing adapters |
+| 06.04 | OTV-GAME-LIBRARY | Legal game catalog and emulator/runtime adapters |
 | 07.01 | OTV-DEVICE-REMOTE | Phone remote and keyboard |
 | 07.02 | OTV-DEVICE-CAST | Casting / receiver integration |
 | 07.03 | OTV-DEVICE-LAN | Local-network transfer and sharing |
+| 07.04 | OTV-DEVICE-HUB | Device identity, pairing and cross-device coordination |
 | 08.01 | OTV-AI-ASSISTANT | Assistant and intent interpretation |
 | 08.02 | OTV-AI-BROWSER | TV browser experience |
 | 08.03 | OTV-AI-SEARCH | Cross-domain search |
+| 08.04 | OTV-AI-CONFIG | AI configuration assistant with policy-gated actions |
 | 09.01 | OTV-SETTINGS-HUB | Unified settings |
+| 09.02 | OTV-NETWORK-MANAGEMENT | Home network, DNS and connectivity management |
 | 10.01 | OTV-DATA-CONFIG | Configuration store |
 | 10.02 | OTV-DATA-PERSONAL | Favorites, history and preferences |
 | 11.01 | OTV-SEC-PERMISSION | Permission and capability policy |
+| 11.02 | OTV-SEC-TRUST-PRIVACY | Application provenance, trust and privacy integration |
 | 12.01 | OTV-OPS-DIAGNOSTICS | Logs and diagnostics |
 | 12.02 | OTV-OPS-UPDATE | Update and rollback |
+| 12.03 | OTV-OPS-HOME-SERVER | Docker and home-server operations |
 | 13.01 | OTV-QA-CONTRACT | Contract test suite |
 | 13.02 | OTV-QA-DEVICE | R700 device acceptance suite |
+| 13.03 | OTV-QA-EVIDENCE | Evidence ledger and acceptance traceability |
 
 IDs are permanent. If a module is renamed, its ID remains stable. If responsibilities split, create child IDs and record the supersession/migration relationship. Never recycle a retired ID.
 
