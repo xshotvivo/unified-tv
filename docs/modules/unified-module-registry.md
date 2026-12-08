@@ -92,15 +92,15 @@ Status vocabulary: `DESIGN` = specification only; `CODE_CANDIDATE` = source exis
 | `v1.0/r700-delivery` | #5 | 01.01, 01.02, 02.01, 02.02, 00.04, 03.01-03.03 | CODE_CANDIDATE; latest inspected CI run #82 failed at lint; unit tests and assembleDebug tasks ran before lint failure; no latest APK artifact | Fix Media3 lint opt-in; rerun lint/tests/build; inspect all lint findings; then complete playback UI/navigation and device tests |
 | `feat/utos-live-tv-mvp-2026-11-29` | #13 | 03.01-03.04, 00.07 | CI_PASS_AT_CHECKPOINT only for commit `cd4050bb` per PR description; current PR head is newer; R700 test not run | Verify CI for current head `5ea80f7`; add missing favorites/search/local import/cache and R700 playback/failover tests |
 | `feat/utv-live-mobile-v1` | #11 | Mobile companion for 03; potential future 07.01 | CODE_CANDIDATE scaffold; PR explicitly says CI and V2157A validation pending | Clarify mobile app's role; avoid equating a live-TV client with the phone-remote module; run CI and device tests |
-| `feat/music-media-center-foundation` | none observed | 04.01-04.03, 05.01-05.03, possibly 00.04 | UNREVIEWED; branch diverged from main (55 ahead / 7 behind; 24 changed files at snapshot) | Audit source, tests, dependencies and overlap with PR #2/#5 before selecting canonical code |
+| `feat/music-media-center-foundation` | none observed | 05.01 (canonical music resource model); future 05.02-05.03; planned 04.x | CODE_CANDIDATE for domain model only; README marks provider/resolver, catalog, playback integration and Android TV/mobile integration pending. Local Kotlin CLI smoke test is reported in branch README, not independently reproduced here. | Inspect model invariants and test script; establish CI; then implement provider API/catalog vertical slice and reuse 00.04 playback contract |
 | `feat/super-player-foundation` | #2 | 00.04, 13.01 | DESIGN / RESEARCH per PR; no implementation/build/device validation claimed | Compare its playback contracts with PR #5's PlaybackEngine; reconcile one canonical contract |
-| `feat/universal-media-integration-foundation` | #6 is child PR | 00.07 and relevant source adapters | CODE_CANDIDATE; PR #6 changes TVBox JSON validation only and targets this branch | Audit full base branch and source adapters; define supported source formats and security boundaries |
+| `feat/universal-media-integration-foundation` | #6 is child PR | 00.07, source/resource adapters for 03-06 | CODE_CANDIDATE: platform-neutral Kotlin core includes canonical source/resource/candidate/diagnostic contracts, bounded M3U/TXT parsing, TVBox JSON adapter and unit tests. Network fetching, credential handling, provider execution, persistence, resolution and player integration are explicitly not included. | Verify current CI and tests; preserve no-arbitrary-code execution boundary; add contract versioning and approved resource-resolution flow |
 | `feat/umi-strict-json-schema-validation` | #6 | 00.07 | CODE_CANDIDATE; PR reports hosted CI was in progress at creation, not verified here | Recheck current workflow result; retain strict required-string validation and compatibility tests |
-| `feat/originostv-application-config-ecosystem` | none observed | 09.01, 10.01 | UNREVIEWED; branch diverged from main (41 ahead / 2 behind; 23 changed files at snapshot) | Audit code and data migration/security; map settings/config responsibilities and consumers |
-| `feat/originostv-aic-core` | #8 | 14.02 | CODE_CANDIDATE; PR states CI pending, no local/device test | Verify deterministic selector tests and define integration boundary |
-| `feat/aic-runtime-observation-foundation` | #9 | 14.01 | CODE_CANDIDATE; PR says latest CI not observed; in-memory reference only | Verify CI; assess bounded storage, freshness, export and runtime instrumentation |
-| `feat/aic-safety-gateway-foundation` | #10 | 14.03 | CODE_CANDIDATE; PR explicitly not build/CI verified; audit chain is in-memory only | Verify build/tests; durable authenticated audit and mandatory executor routing remain blockers |
-| `feat/originostv-adaptive-runtime-control` | #7 | 14.04 | DESIGN only per PR; no runtime reconfiguration implementation claimed | Keep as design until selection, observation, safety and rollback contracts are integrated |
+| `feat/originostv-application-config-ecosystem` | none observed | OACE cross-cutting scope: 02, 09, 10, 11, 12; UMI files are inherited in its history | DESIGN only for OACE per its module document and ADR; no OACE implementation/device validation claimed. Branch also contains inherited UMI source files, so do not attribute them to OACE. | Extract OACE's canonical contracts and settings/config ownership; audit persistence, migration, privacy, permissions and rollback before implementation |
+| `feat/originostv-aic-core` | #8 | 14.02 | CODE_CANDIDATE; deterministic mechanism selector source and unit tests are present; PR says CI pending at creation | Verify current CI; keep this as engineering control logic, not user-facing AI Assistant |
+| `feat/aic-runtime-observation-foundation` | #9 | 14.01 | CODE_CANDIDATE; backend-neutral metric model and bounded in-memory observation store; PR says latest CI not observed | Verify CI; assess bounded storage, freshness, export and actual runtime instrumentation |
+| `feat/aic-safety-gateway-foundation` | #10 | 14.03 | CODE_CANDIDATE; deterministic gateway and tests are present; PR explicitly not build/CI verified; audit chain is in-memory only | Verify build/tests; durable authenticated audit and mandatory executor routing remain blockers |
+| `feat/originostv-adaptive-runtime-control` | #7 | 14.04 | DESIGN only per PR; architecture specification only | Keep as design until selection, observation, safety and rollback contracts are integrated |
 | `research/2026-11-16-utv-cloud-music` | #3 | Multiple domains; research inputs for 03-12 | RESEARCH; broad documentation PR, no deployment or device operation claimed | Extract findings into domain records and assign stable IDs; avoid treating research candidates as dependencies |
 | `research/2026-11-09-utv-ecosystem` | none observed | Cross-domain research provenance | STALE relative to main at comparison snapshot (0 ahead / 8 behind / 0 changed files) | Archive as historical provenance; do not use as active implementation base |
 | `chore/origin-engineering-baseline-2026-12-08` | none observed | 00.01, 00.02, 13.01 governance/docs | Documentation proposal only; module numbering architecture and governance documents added | Continue registry reconciliation; owner approval and executable contracts remain outstanding |
@@ -128,7 +128,20 @@ The following branch comparisons were checked against `main` on 2026-12-08. Coun
 
 ## 5. Confirmed integration conflicts and risks
 
-### 5.1 Playback contract duplication risk
+### 5.1 Branch ancestry and inherited files
+
+Several branches form a parent/child chain rather than independent parallel implementations:
+
+- `feat/universal-media-integration-foundation` is the UMI foundation.
+- `feat/umi-strict-json-schema-validation` is PR #6 on top of UMI.
+- `feat/originostv-aic-core` is PR #8 based on the UMI validation branch.
+- `feat/aic-runtime-observation-foundation` is PR #9 based on the AIC selector branch.
+- `feat/aic-safety-gateway-foundation` is PR #10 based on the observation branch.
+- `feat/originostv-adaptive-runtime-control` is PR #7, a separate design branch based on the UMI validation branch.
+
+Therefore, compare-to-main file lists include inherited ancestor changes. Do not count those repeated files as multiple independent implementations or add their line counts together. The OACE branch also contains UMI files in its ancestry; OACE's own contribution remains architecture documentation until separately implemented.
+
+### 5.2 Playback contract duplication risk
 
 - PR #2 proposes an engine-neutral Super Player contract.
 - PR #5 contains a `PlaybackEngine` interface and Media3 adapter.
@@ -136,22 +149,22 @@ The following branch comparisons were checked against `main` on 2026-12-08. Coun
 
 **Decision required:** designate `OTV-CORE-PLAYBACK` as the sole canonical playback session contract. Domain clients may add domain-specific presentation/metadata, but may not create competing playback lifecycle abstractions.
 
-### 5.2 Live TV implementation overlap
+### 5.3 Live TV implementation overlap
 
 - PR #5 contains Live TV parsing/catalog/EPG code in the R700 app branch.
 - PR #13 is a separate Live TV MVP app with overlapping playlist, channel and EPG responsibilities.
 
 **Decision required:** compare source-level behavior and tests. Extract reusable parser/domain code behind `OTV-LIVE-SOURCE`, `OTV-LIVE-CHANNEL` and `OTV-LIVE-EPG`; retain one TV host integration path. Do not merge two complete apps into one APK merely to eliminate duplication.
 
-### 5.3 Mobile app versus multi-screen
+### 5.4 Mobile app versus multi-screen
 
 PR #11 is a mobile Live TV scaffold. It is not evidence that phone remote, keyboard, touchpad, casting or LAN sharing exists. Keep `OTV-DEVICE-REMOTE`, `OTV-DEVICE-CAST` and `OTV-DEVICE-LAN` separate until implemented.
 
-### 5.4 AI UX versus engineering automation
+### 5.5 AI UX versus engineering automation
 
 AIC branches #7-#10 are internal runtime governance/automation foundations. They are not the end-user AI Assistant or AI Browser. They belong in domain 14 and must not be used to inflate domain 08 completion.
 
-### 5.5 Configuration and persistence
+### 5.6 Configuration and persistence
 
 The application-config branch must be audited for ownership, schema versioning, migration, backup, access control and consumers before any domain adopts it as canonical storage.
 
