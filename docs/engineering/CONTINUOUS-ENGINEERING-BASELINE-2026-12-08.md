@@ -141,3 +141,42 @@ A GitHub compare was run for each visible feature/research branch against `main`
 ### Integration decision
 
 **No branch was merged and no production code was changed in this audit.** The next safe step is a read-only audit of `v1.0/r700-delivery` and `feat/utos-live-tv-mvp-2026-11-29`: inspect complete source trees, Gradle wrapper/configuration, dependency versions, CI workflows, unit tests and generated APK artifacts. Then select one canonical Android host and one Live TV implementation path.
+
+
+## 11. First vertical-slice source audit
+
+### `v1.0/r700-delivery` — Android TV host candidate
+
+Inspected files:
+- `settings.gradle.kts` includes `:app`.
+- Root `build.gradle.kts` pins Android Gradle Plugin 8.7.3 and Kotlin Android plugin 2.0.21.
+- `app/build.gradle.kts` uses compileSdk 35, minSdk 23, targetSdk 35, Java/Kotlin 17 and Media3 1.8.1 (ExoPlayer + HLS).
+- `app/src/main/AndroidManifest.xml` declares a Leanback launcher entry and a separate HOME/DEFAULT intent filter. The comment says OEM launcher replacement is opt-in; this must be verified on R700 before any HOME selection.
+- `MainActivity.kt` implements a user-space remote-first home, app discovery/launch, clock and navigation. Live TV and Media Center cards are explicitly disabled as not yet connected.
+- CI workflow installs JDK 17 and Gradle 8.9, then runs `clean lintDebug testDebugUnitTest assembleDebug` and uploads a debug APK.
+
+Risks / gaps observed:
+- No Gradle wrapper properties file was found at `gradle/wrapper/gradle-wrapper.properties`; CI therefore depends on its pinned external Gradle setup rather than a checked-in wrapper.
+- No `MainActivityTest.kt` exists at the expected conventional path. This is not a full test-tree inventory.
+- Manifest currently sets `android:allowBackup="true"`; backup/data classification needs review before credentials, private playlists or user configuration are stored.
+- Static source inspection does not prove focus correctness, app launch reliability, Android 12 compatibility, build success or R700 behavior.
+
+### `feat/utos-live-tv-mvp-2026-11-29` — Live TV implementation candidate
+
+Inspected files:
+- Separate Android project under `live-tv-mvp/`, with compileSdk 35, minSdk 23, targetSdk 32, Java/Kotlin 17 and Media3 1.5.1.
+- Branch README describes M3U/M3U8 and common TXT ingestion, source aggregation/deduplication, XMLTV EPG, Media3 playback and reactive backup-stream fallback.
+- The branch includes its own GitHub Actions workflow to run unit tests and assemble a debug APK.
+- The branch README records a hosted CI run ID `46208620117` and APK artifact checksum `6aeeafaeefaf2445b50f6e94ed9e9c0d8f8b9b4f89ac8610fbb55ef0c725c3b0`; these claims should be independently checked against the actual workflow run and artifact before release use.
+- The same README explicitly marks R700 installation/playback as NOT RUN and lists missing favorites, search/filter, local-file import, persistent EPG cache, source health checks and proactive ranking.
+
+### Decision after source inspection
+
+The most defensible first integration direction is:
+1. Treat `v1.0/r700-delivery` as the **host shell candidate**.
+2. Treat `feat/utos-live-tv-mvp-2026-11-29` as the **Live TV domain candidate**, not as a second launcher/application to install alongside the host by default.
+3. Define a module boundary and typed playback/source contracts before moving Live TV code into the host.
+4. Align Media3 versions only after dependency compatibility and device constraints are checked.
+5. Keep all work on feature/integration branches; do not merge either candidate into `main` until CI and regression evidence are current.
+
+**Audit status:** source-level first pass complete for selected files; full tree, workflow run, APK artifact and device audits remain open.
