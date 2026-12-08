@@ -24,6 +24,7 @@ Study the strongest ideas across Apple tvOS, Google TV, Android TV/AOSP, Samsung
 ## Independent product and infrastructure modules
 
 - [Module Status Register](docs/modules/module-status-register.md): architecture, deployment, device-test and production-acceptance state kept separate.
+- [Unified Module Registry](docs/modules/unified-module-registry.md): stable numbered IDs, branch/PR mapping, dependencies, integration conflicts, evidence and prioritized engineering queue.
 - [NAS & Home Media Server](docs/modules/nas-home-media-server.md): vendor-neutral storage, backup/recovery, media servers, metadata, TV clients and cross-device access.
 - [NAS Ecosystem Research](docs/research/nas-ecosystem.md): FygoOS/fnOS, TrueNAS, OpenMediaVault, Jellyfin, Emby, Plex and metadata tools.
 - [UTOS Media Center](docs/modules/media-center.md): local/private media discovery, metadata, personal library and playback handoff.
