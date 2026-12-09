@@ -1,7 +1,7 @@
 # UTOS Live TV
 
-**Status:** Proposed engineering baseline; not implemented, built, or validated on target hardware.
-**Research snapshot:** 2026-11-09. Repository status and licenses must be rechecked before adoption.
+**Status:** Partial implementation in v1.0/r700-delivery: playlist/channel and XMLTV parser domain code plus unit tests have been migrated into the delivery app. CI run #43 passed the migrated unit tests, Android lint and APK build; no network importer, playback integration, or target-device validation is complete.
+**Research snapshot:** 2026-11-09. Delivery-code update: 2026-12-07. Repository status and licenses must be rechecked before adoption.
 **First target:** Toshiba R700, Android 12 (exact model suffix, firmware, SoC, RAM and storage still to be recorded).
 
 ## 1. Product definition
@@ -494,3 +494,17 @@ See `docs/modules/playback-system.md` section 11 for decoder selection, tests, m
 - 4GTV-specific candidates remain separate from general IPTV and Sports Live. Proxy options must not be used to bypass DRM, paid access or geographic authorization restrictions.
 - DPanel is an optional operations UI, not part of the Live TV runtime. Its custom EULA and Docker-socket risk are recorded in the Docker Operations module.
 - No IPTV image was installed, no playlist was modified, no source URL or token was disclosed, and no R700 playback test was performed.
+
+
+## 11. Delivery implementation checkpoint — 2026-12-07
+
+The delivery branch now contains:
+- Channel and ChannelCatalog domain models, including primary and backup stream URL candidates.
+- PlaylistParser / M3uParser for common M3U and TXT subscription formats, metadata, group labels and URL de-duplication.
+- XmlTvParser for XMLTV programme entries, explicit timezone offsets, strict time parsing, and current/next lookup.
+- SAX parser hardening: secure processing, DOCTYPE disabled, and external general/parameter entities disabled.
+- Unit tests for playlist metadata, TXT groups, duplicate URLs, quoted commas, channel identity merging, XMLTV offsets, now/next boundaries and invalid timestamps.
+
+Not implemented by this checkpoint: remote URL fetching, bounded download/cache policy, source URI validation, network security policy, player integration, Media3 lifecycle, favorites persistence, transactional refresh, source health/failover, and R700 playback tests.
+
+Evidence state: CI run #43 passed on 2026-12-07. The delivery APK was produced from commit 746ae0a77faeb9779407e11be34192dba35d1ac6. Eleven Live TV parser/catalog/EPG tests are included in the 14-test app unit-test suite. This verifies build and unit behavior only, not network fetching, stream playback, or device acceptance. No channel source is bundled; users must provide lawful sources and verify their rights.

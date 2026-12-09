@@ -1,6 +1,6 @@
 # UTOS Playback System
 
-**Status:** Proposed engineering baseline; not implemented or validated on Toshiba R700.
+**Status:** Partial implementation in v1.0/r700-delivery: engine-neutral playback contract, shared source validator, and Media3 ExoPlayer adapter have been added. HLS dependency is included. Playback UI, CI verification of the latest adapter, and R700 validation remain incomplete.
 **Research snapshot:** 2026-11-07.
 **First target:** Android TV / Toshiba R700, Android 12; exact firmware, SoC, RAM and decoder capabilities remain to be recorded.
 
@@ -214,3 +214,21 @@ A test passes only if playback sustains the source frame rate without unacceptab
 **Design:** AV1 compatibility target; VVC research; AV2 experimental.
 **Implementation:** no AV1/VVC/AV2 decoder integration has been completed for UTOS.
 **Device evidence:** no R700 decoder capability dump or codec benchmark is available. All R700 performance claims remain U.
+
+
+## 12. Delivery implementation checkpoint — 2026-12-07
+
+The delivery app now contains an engine-neutral PlaybackEngine contract with typed PlaybackRequest, PlaybackState, PlaybackFailure and PlaybackSnapshot models, plus listener callbacks for snapshot changes and first-frame events. Request and snapshot invariants reject blank URIs, negative positions/metrics and inconsistent FAILED/failure combinations.
+
+A concrete engine adapter is not yet implemented. Media3 remains the selected first implementation candidate per this specification; no player behavior, codec support, network playback, performance or device compatibility is claimed. Four contract tests have been added; CI verification is pending for the latest commit.
+
+
+## 13. Delivery implementation checkpoint — 2026-12-07
+
+The delivery branch now includes a Media3 ExoPlayer adapter pinned to 1.8.1 with the matching HLS module. The adapter exposes open/play/pause/seek/stop/release, playback snapshots, first-frame callbacks and a SurfaceView attachment hook. It is main-thread confined and maps common Media3 errors into stable product error categories.
+
+A shared PlaybackRequestValidator runs before engine creation. It currently allows HTTPS, content and file URIs; rejects cleartext HTTP, embedded URL credentials, invalid ports, unsupported schemes, CR/LF header injection, restricted transport headers, excessive header counts and oversized header data. Android INTERNET permission is declared, while global cleartext traffic remains disabled. HTTP IPTV support is intentionally deferred until a reviewed per-source opt-in design exists.
+
+The 1.11.1 Media3 attempt was rejected by CI because it requires compileSdk 36 while this project remains on AGP 8.7.3 / compileSdk 35. The dependency was pinned back to 1.8.1 to preserve the existing build toolchain. Latest CI run #80 is in progress; do not mark the adapter or new tests as build-verified until it completes.
+
+No playback screen, Media3 UI integration, live URL fetching, HTTP IPTV, DASH module, DRM provisioning, audio focus policy, background playback service, R700 decode test, or sustained playback test is claimed by this checkpoint.
